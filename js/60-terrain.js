@@ -324,7 +324,7 @@
   }
   const NOMS_STADES = ["graine", "pousse", "jeune plante", "adulte"];
   // Plus on connaît une plante (ses flashcartes), plus elle s'épanouit au jardin : elle grandit un peu,
-  // et sue par cœur, elle est en fleur toute l'année. Rien ne rapetisse : c'est toujours en plus.
+  // et apprise par cœur, elle est en fleur toute l'année. Rien ne rapetisse : c'est toujours en plus.
   const AMPLEUR = [1, 1.07, 1.15, 1.25];
   const savoir = (id, ile) => (ile.croquis || !H.cartes || !H.cartes.connaissance ? 0 : H.cartes.connaissance(id));
   const enFleur = (p, ile, pl) => fleurie(p, ile, pl) || (stade(ile, pl) >= 3 && savoir(p.id, ile) === 3);

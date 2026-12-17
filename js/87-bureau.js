@@ -18,6 +18,7 @@
     reglages: "Réglages",
     textes: "Les textes du jeu",
     surprises: "Surprises",
+    rencontres: "Rencontres",
   };
   // l'herbothèque et ses fiches ont déjà leur propre bureau : seulement la barre jaune
   const ORDI = ["herbotheque", "fiche"];
@@ -58,6 +59,9 @@
     ["terrain", "Terrain", [
       "............", "...vv..vv...", "..vVVvvVVv..", "..vVVVVVVv..", "...vvVVvv...", ".....VV.....",
       ".....VV.....", "....nnnn....", "..nnnnnnnn..", ".nnnnnnnnnn.", "knnnnnnnnnnk", "kkkkkkkkkkkk"]],
+    ["rencontres", "Rencontres", [
+      "............", ".kk......kk.", "kyyk....kyyk", "kyoyk..kyoyk", "kyooykkyooyk", ".kyyykkyyyk.",
+      "..kyykkyyk..", ".kyoykkyoyk.", ".kyyykkyyyk.", "..kkk..kkk..", "............", "............"]],
     ["reglages", "Réglages", [
       "....kkkk....", ".kk.kggk.kk.", ".kgkkggkkgk.", "..kggggggk..", "kkggkkkkgGkk", "kgggk..kgGGk",
       "kgggk..kgGGk", "kkggkkkkGGkk", "..kgGGGGGk..", ".kGkkGGkkGk.", ".kk.kGGk.kk.", "....kkkk...."]],

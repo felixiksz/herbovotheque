@@ -807,7 +807,7 @@
   };
 
   // --- ce qu'on sait d'une plante -------------------------------------------------------------
-  // 0 : pas encore apprise ; 1 : une carte sue ; 2 : deux cartes qui tiennent quatre jours ; 3 : trois
+  // 0 : pas encore apprise ; 1 : une carte apprise ; 2 : deux cartes qui tiennent quatre jours ; 3 : trois
   // cartes qui tiennent deux semaines. Au jardin, plus on la connaît, plus elle s'épanouit.
   let connues = null, connuesCle = null;
   function connaissance(id) {
