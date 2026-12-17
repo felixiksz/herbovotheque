@@ -221,9 +221,9 @@
         const h = H.herbier;
         const liste = [], toutes = [];
         const vus = new Set();
-        // chez Mesi, les plantes de l'herbier d'ƟvƟ restent rangées à part : seulement celles qu'elle a
-        // choisies (dans les réglages) ; les autres se retrouvent quand même dans ses jardins
-        const choisie = (id) => H.monde !== "mesi" || !!((h.ovoChoisies || {})[id] || {}).choisie;
+        // chez Mesi, les plantes de l'herbier d'ƟvƟ sont avec les siennes, sauf celles qu'elle a
+        // décochées (dans les réglages) ; celles-là se retrouvent quand même dans ses jardins
+        const choisie = (id) => H.monde !== "mesi" || H.d.estChoisie(id);
         for (const p of H.base.plantes) {
           vus.add(p.id);
           if (h.supprimees[p.id]) continue;
@@ -250,9 +250,12 @@
     },
     // chez Mesi : les plantes d'ƟvƟ, et celles qu'elle a choisies d'avoir avec les siennes
     plantesOvo: () => (H.monde === "mesi" ? H.base.plantes.filter((p) => !p.pc).map((p) => H.d.plante(p.id) || p) : []),
-    estChoisie: (id) => !!((H.herbier.ovoChoisies || {})[id] || {}).choisie,
-    choisir(id, oui) {
-      H.herbier.ovoChoisies = Object.assign({}, H.herbier.ovoChoisies, { [id]: { id, choisie: !!oui, modifieLe: H.maintenant() } });
+    // (toutes sont là d'office ; seules celles qu'elle décoche s'en vont)
+    estChoisie: (id) => ((H.herbier.ovoChoisies || {})[id] || { choisie: true }).choisie,
+    choisir(ids, oui) {
+      const t = H.maintenant(), neuves = {};
+      for (const id of [].concat(ids)) neuves[id] = { id, choisie: !!oui, modifieLe: t };
+      H.herbier.ovoChoisies = Object.assign({}, H.herbier.ovoChoisies, neuves);
       index = null;
       H.herbier.modifieLe = H.maintenant();
       H.d.changer("herbier");

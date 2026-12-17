@@ -116,8 +116,8 @@
     },
   };
 
-  // Chez Mesi : les plantes de l'herbier d'ƟvƟ ne sont pas dans son herbothèque, sauf celles
-  // qu'elle coche ici
+  // Chez Mesi : les plantes de l'herbier d'ƟvƟ sont toutes dans son herbothèque ; elle peut en
+  // décocher ici, une par une ou toutes d'un coup
   function blocPlantesOvo() {
     if (H.monde !== "mesi") return null;
     const liste = H.el("ul.liste-plantes-ovo"), compte = H.el("p.discret");
@@ -132,10 +132,14 @@
       }));
     };
     champ.oninput = remplir;
+    const tout = (oui) => { H.d.choisir(H.d.plantesOvo().map((p) => p.id), oui); remplir(); };
     remplir();
     return H.el("section.reglage", null,
       H.el("h2", null, H.fixe("Plantes d’ƟvƟ")),
-      H.el("p.discret", null, H.fixe("Coche les plantes de l’herbier d’ƟvƟ que tu veux avoir dans ton herbothèque, avec les tiennes.")),
+      H.el("p.discret", null, H.fixe("Les plantes de l’herbier d’ƟvƟ sont dans ton herbothèque, avec les tiennes. Décoche celles que tu ne veux pas.")),
+      H.el("div.pastilles", null,
+        H.el("button.bouton.petit", { type: "button", onclick: () => tout(true) }, "Tout cocher"),
+        H.el("button.bouton.petit", { type: "button", onclick: () => tout(false) }, "Tout décocher")),
       champ, compte, liste);
   }
 
