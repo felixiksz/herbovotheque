@@ -272,7 +272,9 @@
     const t = l.tisane;
     return l.postes.some((p) => p && FACONS[p.prep] && avancement(p) < 1) || !!(t && t.le && H.maintenant() - t.le < INFUSION);
   }
-  H.labo = { ajouterRecolte, enCours };
+  // les préparations terminées, à ranger en bocal (pour « Aujourd'hui », sur la ferme)
+  const prets = () => labo().postes.filter((x) => x && FACONS[x.prep] && H.d.plante(x.p) && avancement(x) >= 1).map((x) => H.d.plante(x.p).nom);
+  H.labo = { ajouterRecolte, enCours, prets };
 
   H.vues.labo = {
     afficher(c) {

@@ -323,6 +323,11 @@
     return pl.c < 5 ? 0 : pl.c < 30 ? 1 : pl.c < 70 ? 2 : 3;
   }
   const NOMS_STADES = ["graine", "pousse", "jeune plante", "adulte"];
+  // Plus on connaît une plante (ses flashcartes), plus elle s'épanouit au jardin : elle grandit un peu,
+  // et sue par cœur, elle est en fleur toute l'année. Rien ne rapetisse : c'est toujours en plus.
+  const AMPLEUR = [1, 1.07, 1.15, 1.25];
+  const savoir = (id, ile) => (ile.croquis || !H.cartes || !H.cartes.connaissance ? 0 : H.cartes.connaissance(id));
+  const enFleur = (p, ile, pl) => fleurie(p, ile, pl) || (stade(ile, pl) >= 3 && savoir(p.id, ile) === 3);
   function fleurie(p, ile, pl) {
     return stade(ile, pl) >= 3 && (p.valeurs.moisFloraison || []).includes(new Date().getMonth() + 1);
   }
@@ -1111,12 +1116,27 @@
       ile.secrete ? (vue.boutonHongrois = H.el("button.bouton.petit.actif", { type: "button", hidden: true, onclick: finirTourHongrois }, "Finir le tour en hongrois")) : null);
     // sous le jardin : les plantes prêtes à récolter, en une ligne ; un nom montre la plante
     const aRecolterListe = H.el("p.a-recolter", { hidden: true });
-    conteneur.append(H.el("div.bandeau-ciel", null, ciel, infoCiel), outils, options, H.el("div.cadre-toile-ile", null, zoneToile, barreVue, barreAmis), aRecolterListe, panneau);
+    // (sur téléphone, les outils sont en bas, sous le pouce, dans un tiroir qu'on replie pour voir tout le
+    // jardin ; sur ordinateur, ils restent au-dessus)
+    const poignee = H.el("button.poignee-outils", { type: "button", onclick: () => { tiroir.classList.toggle("replie"); const r = tiroir.classList.contains("replie"); H.d.majLocal((l) => (l.outilsReplies = r)); etiqueter(); } });
+    const tiroir = H.el("div.tiroir-outils" + (H.local.outilsReplies ? ".replie" : ""), null, poignee, outils, options);
+    const etiqueter = () => {
+      const r = tiroir.classList.contains("replie"), a = outils.querySelector(".outil.actif");
+      poignee.textContent = r ? "Outils" + (a ? " : " + a.textContent : "") + " ▴" : "▾";
+      poignee.setAttribute("aria-expanded", String(!r));
+      poignee.setAttribute("aria-label", r ? "Déplier les outils" : "Replier les outils");
+    };
+    vue.etiqueter = etiqueter;
+    conteneur.append(H.el("div.bandeau-ciel", null, ciel, infoCiel), tiroir, H.el("div.cadre-toile-ile", null, zoneToile, barreVue, barreAmis), aRecolterListe, panneau);
+    vue.tiroir = tiroir;
     Object.assign(vue, { toile, ciel, infoCiel, outils, options, panneau, zoneToile, aRecolterListe });
-    if (window.ResizeObserver) { const ro = new ResizeObserver(() => hauteurZone()); ro.observe(outils); ro.observe(options); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => hauteurZone()); ro.observe(outils); ro.observe(options); ro.observe(tiroir); }
 
     dessinerOutils();
     dimensionner();
+    // (le jardin s'ouvre sur ses plantes, pas sur un coin de ciel)
+    zoneToile.scrollLeft = (zoneToile.scrollWidth - zoneToile.clientWidth) / 2;
+    zoneToile.scrollTop = (zoneToile.scrollHeight - zoneToile.clientHeight) * (vue.iso ? 0.7 : 0.5);
     peindreFond();
     dessiner();
     dessinerCiel();
@@ -1184,6 +1204,8 @@
       H.el("div.rangee-outils", null, modes[mode].map(([id, nom]) =>
         H.el("button.bouton.petit.outil" + (vue.outil === id ? ".actif" : ""), { type: "button", "aria-pressed": String(vue.outil === id), onclick: () => { vue.outil = id; dessinerOutils(); } }, nom))));
 
+    if (vue.etiqueter) vue.etiqueter();
+    if (vue.tiroir) vue.tiroir.dataset.outil = vue.outil;
     // options de l'outil
     const o = vue.options;
     o.innerHTML = "";
@@ -1368,7 +1390,9 @@
     if (!z || !z.isConnected) return;
     const haut = z.getBoundingClientRect().top + window.scrollY;
     z.style.maxHeight = "none";
-    z.style.height = Math.max(280, Math.round(window.innerHeight - haut - 14)) + "px";
+    const bas = vue.tiroir && getComputedStyle(vue.tiroir).position === "fixed" ? vue.tiroir.offsetHeight : 0;
+    document.documentElement.style.setProperty("--tiroir", bas + "px");
+    z.style.height = Math.max(bas ? 180 : 280, Math.round(window.innerHeight - haut - (bas || 14))) + "px";
   }
   let attenteTaille = 0;
   window.addEventListener("resize", () => {
@@ -1546,13 +1570,13 @@
   // dessiner après tout le reste, en transparence). L'origine est le pied, en bas au milieu.
   // (fin : combien de pixels du dessin par pixel de l'île ; à 2 ou 3, les feuilles et les fleurs
   // selon la famille botanique se distinguent bien mieux. Les mesures rendues restent en pixels de l'île)
-  function planteDebout(p, ile, st, fleur, fin) {
+  function planteDebout(p, ile, st, fleur, fin, ampleur) {
     fin = fin || 1;
-    const d = planteDeboutFin(p, ile, st, fleur, fin);
+    const d = planteDeboutFin(p, ile, st, fleur, fin, ampleur);
     return fin === 1 ? d : Object.assign({}, d, { l: d.l / fin, h: d.h / fin, haut: d.haut / fin, fin });
   }
-  function planteDeboutFin(p, ile, st, fleur, fin) {
-    const h = Math.round(hauteurPx(p, ile, st) * fin), w = Math.round(largeurPx(p, ile, st) * fin), v = p.valeurs || {};
+  function planteDeboutFin(p, ile, st, fleur, fin, ampleur) {
+    const a = ampleur || 1, h = Math.round(hauteurPx(p, ile, st) * fin * a), w = Math.round(largeurPx(p, ile, st) * fin * a), v = p.valeurs || {};
     // (debout, chaque plante prend toujours son dessin botanique automatique : les modèles en volume
     // dessinés de face et de côté ne servent plus ; la vue de dessus reste pour la vue d'oiseau)
     const saison = H.feuillage ? H.feuillage(p.id) : null;
@@ -2163,7 +2187,7 @@
   // comptés que d'un côté, et tout le sol se repeignait à chaque image)
   function placeAuDessus(ile) {
     let haut = T * 1.5;
-    for (const pl of Object.values(ile.plantes || {})) { const q = H.d.plante(pl.p); if (q) haut = Math.max(haut, hauteurPx(q, ile, 3) + 10); }
+    for (const pl of Object.values(ile.plantes || {})) { const q = H.d.plante(pl.p); if (q) haut = Math.max(haut, hauteurPx(q, ile, 3) * AMPLEUR[savoir(q.id, ile)] + 10); }
     for (const pn of ile.pins || []) haut = Math.max(haut, 46 * ECHELLE_PIN[pn.t] + 10);
     return haut + niveauMax(ile) * HZ;
   }
@@ -2405,6 +2429,10 @@
     requestAnimationFrame(() => { defileEnAttente = false; if (vue && vue.toile && vue.toile.isConnected) dessiner(); });
   }
   window.addEventListener("scroll", auDefile, { passive: true });
+  // La nuit, le voile bleu ternit les crèmes (le ventre de Mémé, le calcaire), et la palette n'avait
+  // rien d'approchant : ils tombaient sur un bleu-vert. Deux crèmes de nuit, chauds, les gardent clairs.
+  const CREMES = [[168, 146, 136], [204, 184, 164], [169, 128, 111]]; // (le dernier : la peau)
+  const CREMES_NUIT = () => (H.ciel.etat().soleil.alt < 0 ? CREMES : null);
   // Ce qu'on redessine à cette image : seulement la partie visible (le reste garde la dernière image
   // complète, déjà passée en gros pixels, aux mêmes couleurs) ; une image complète au premier dessin,
   // quand la toile change de taille, quand on a fini de faire défiler, et toutes les cinq secondes
@@ -2487,7 +2515,7 @@
       const [x, y] = k2.split(",").map(Number), q = H.d.plante(pl.p);
       if (!q) continue;
       debout.push({ prof: x + y + 1, dessin: () => {
-        const st = stade(ile, pl), d = planteDebout(q, ile, st, fleurie(q, ile, pl), finPlantes), [sx, sy] = projH(x + 0.5, y + 0.5);
+        const st = stade(ile, pl), d = planteDebout(q, ile, st, enFleur(q, ile, pl), finPlantes, AMPLEUR[savoir(q.id, ile)]), [sx, sy] = projH(x + 0.5, y + 0.5);
         const gx = Math.round(sx - d.l / 2), gy = Math.round(sy - d.h + 2);
         ctx.drawImage(d.pied, gx, gy, d.l, d.h);
         if (d.couronne) couronnes.push([d.couronne, gx, gy, d.l, d.h]);
@@ -2615,7 +2643,7 @@
     // (sur téléphone, des gros pixels de deux points au moins : quatre fois moins de calcul)
     // (seulement ce qui se voit dans la fenêtre du jardin : la toile est souvent bien plus grande)
     if (zv) ctx.restore();
-    if (!ctxDest) H.retro.appliquer(toile, Math.max(TELEPHONE ? 2 : 1, Math.round((z / finPlantes) * H.finesse())), null, null, null, null, zv);
+    if (!ctxDest) H.retro.appliquer(toile, Math.max(TELEPHONE ? 2 : 1, Math.round((z / finPlantes) * H.finesse())), null, null, CREMES_NUIT(), null, zv);
     if (!ctxDest && (vue.voirZones || vue.outil === "zones")) dessinerZonesIso(ctx, z);
   }
   // --- les paniers de la récolte et les pots à repiquer ---------------------------------------
@@ -2741,7 +2769,7 @@
       const p = H.d.plante(pl.p);
       if (!p) continue;
       const st = stade(ile, pl);
-      const img = dessinPlante(p, st, fleurie(p, ile, pl), st === 3 ? Math.round(rayonPlante(p, ile) * 2) / 2 : 0);
+      const img = dessinPlante(p, st, enFleur(p, ile, pl), st === 3 ? Math.round(rayonPlante(p, ile) * AMPLEUR[savoir(p.id, ile)] * 2) / 2 : 0);
       const taille = img.width / 2;
       ctx.drawImage(img, (x + 0.5) * T - taille / 2, (y + 0.5) * T - taille / 2, taille, taille);
       if (aRecolter(p, ile, pl)) {
@@ -2867,7 +2895,7 @@
     }
     // les gros pixels aux couleurs des pochettes
     if (zv) ctx.restore();
-    if (!ctxDest) H.retro.appliquer(toile, H.retro.taillePour(2.5), null, null, null, null, zv);
+    if (!ctxDest) H.retro.appliquer(toile, H.retro.taillePour(2.5), null, null, CREMES_NUIT(), null, zv);
     // les zones par-dessus les gros pixels (sinon le voile léger disparaît dans la palette)
     if (!ctxDest && (vue.voirZones || vue.outil === "zones")) dessinerZones(ctx, k);
   }
@@ -3890,6 +3918,10 @@
         H.el("span", null, " Bien-être "), H.el("span.jauge.jauge-bien", null, H.el("span.jauge-plein", { style: { width: pourcent + "%" } }))
       ) : null,
       H.el("p", null, humeur + " (" + pourcent + " %)."),
+      !ile.croquis ? H.el("p.savoir-plante", null,
+        H.el("span.points-savoir", { "aria-hidden": "true" }, [1, 2, 3].map((n) => H.el("i" + (savoir(p.id, ile) >= n ? ".plein" : "")))),
+        ["Révise-la : mieux tu la connais, plus elle s’épanouit.", "Tu commences à la connaître.", "Tu la connais bien : elle s’étoffe.", "Tu la connais par cœur : elle est en fleur toute l’année."][savoir(p.id, ile)], " ",
+        H.el("a", { href: "#cartes/plante/" + encodeURIComponent(p.id) }, "Réviser")) : null,
       ev.raisons.length ? H.el("ul.raisons", null, ev.raisons.map((t) => H.el("li", null, t))) : null,
       ((p.valeurs || {}).amendeSol || []).length
         ? H.el("p.discret", null, "Améliore le sol autour d’elle : " + p.valeurs.amendeSol.join(", ").toLowerCase() + (pl.solAmende ? " (c’est fait)." : " (une fois adulte depuis un jour)."))
@@ -4486,7 +4518,15 @@
     return c;
   }
 
-  H.terrain = { evaluer, iles, ileSecreteOuverte, dessinAuto, portrait, plantePetite, amenerRuche };
+  // (pour « Aujourd'hui », sur la ferme : les jardins qui ont des plantes prêtes, le plus fourni d'abord)
+  function recoltes() {
+    return iles().filter((i) => i && !i.supprime && !i.croquis && (!i.secrete || ileSecreteOuverte())).map((i) => {
+      const noms = new Set(); let n = 0;
+      for (const pl of Object.values(i.plantes || {})) { const p = H.d.plante(pl.p); if (p && aRecolter(p, i, pl)) { n++; noms.add(p.nom); } }
+      return { id: i.id, nom: i.nom, n, plantes: [...noms] };
+    }).filter((x) => x.n).sort((a, b) => b.n - a.n);
+  }
+  H.terrain = { recoltes, evaluer, iles, ileSecreteOuverte, dessinAuto, portrait, plantePetite, amenerRuche };
   // les îles qu'on peut montrer ailleurs dans le jeu (to-do, devis, carnet, recherche), tout ce qui
   // se partage : l'île de Lóló et Mémé y reste cachée jusqu'à son vrai jour, même en aperçu
   H.ilesVisibles = () => iles().filter((i) => i && (!i.secrete || new Date() >= OUVERTURE_SECRETE));

@@ -98,6 +98,40 @@
     return nav;
   }
 
+  // --- sur téléphone : une barre en bas, sous le pouce ------------------------------------------
+  // Les quatre lieux de tous les jours, et « Plus » pour les autres. Elle se cache dans les scènes
+  // (la maison, la balade, le dodo), dans un jardin (ses outils prennent la place) et quand on écrit.
+  const POUCE = [["village", "Ferme"], ["terrain", "Jardins"], ["cartes", "Cartes"], ["herbotheque", "Herbothèque"]];
+  const motifDe = (v) => ICONES.find((x) => x[0] === v)[2];
+  const lienDe = (v) => "#" + (v === "village" ? "ferme" : v);
+  const nomDe = (v, nom) => (v === "tisanes" && H.monde === "mesi" ? "Formules" : nom);
+  let feuille = null;
+  const fermerPlus = () => { if (feuille) feuille.remove(); feuille = null; boutonPlus.setAttribute("aria-expanded", "false"); };
+  function ouvrirPlus() {
+    if (feuille) return fermerPlus();
+    const autres = ICONES.filter(([v]) => !POUCE.some(([w]) => w === v));
+    feuille = H.el("div.voile-plus", { onclick: (e) => { if (e.target === feuille || e.target.closest("a, button")) fermerPlus(); } },
+      H.el("nav.feuille-plus", { "aria-label": "Les autres lieux" },
+        autres.map(([v, nom, motif]) => H.el("a.icone-bureau", { href: lienDe(v) }, icone(motif), H.el("span", null, nomDe(v, nom)))),
+        H.el("button.icone-bureau", { type: "button", onclick: () => H.carnet && H.carnet.noteRapide() }, icone(motifDe("carnet")), H.el("span", null, "Note rapide"))));
+    document.body.appendChild(feuille);
+    boutonPlus.setAttribute("aria-expanded", "true");
+  }
+  const boutonPlus = H.el("button.lien-pouce.plus-pouce", { type: "button", "aria-expanded": "false", onclick: ouvrirPlus },
+    icone(["............", ".yyyy..BBBB.", ".yyyy..BBBB.", ".yyyy..BBBB.", ".yyyy..BBBB.", "............", "............", ".cccc..vvvv.", ".cccc..vvvv.", ".cccc..vvvv.", ".cccc..vvvv.", "............"]), H.el("span", null, "Plus"));
+  const barre = H.el("nav.barre-pouce", { "aria-label": "Aller à" },
+    POUCE.map(([v, nom]) => H.el("a.lien-pouce", { href: lienDe(v), "data-vue": v }, icone(motifDe(v)), H.el("span", null, nom))), boutonPlus);
+  document.body.appendChild(barre);
+  document.addEventListener("keydown", (e) => e.key === "Escape" && feuille && fermerPlus());
+  H.sur("vue", (vue) => {
+    fermerPlus();
+    const racine = document.documentElement, ici = vue === "fiche" ? "herbotheque" : vue;
+    if (["dodo", "balade", "maison"].includes(vue) || racine.dataset.ile) delete racine.dataset.barre; else racine.dataset.barre = "1";
+    let trouve = false;
+    barre.querySelectorAll("a").forEach((a) => { if (a.dataset.vue === ici) { a.setAttribute("aria-current", "page"); trouve = true; } else a.removeAttribute("aria-current"); });
+    boutonPlus.classList.toggle("ici", !trouve);
+  });
+
   // Prépare la fenêtre dans le conteneur de la page et renvoie l'endroit où la vue se dessine.
   function cadre(vue, conteneur) {
     const contenu = H.el("div.contenu-vue");

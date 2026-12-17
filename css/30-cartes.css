@@ -321,3 +321,7 @@
 .aide-feuille ul { padding-left: 18px; }
 .aide-feuille li { margin: 2px 0; }
 :root[data-theme="nuit"] .feuille-carnet .lettres-feuille th.choisie { color: #23214a; }
+
+/* la petite séance d'abord, et la séance complète à côté, plus discrète */
+.choix-seance { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.mieux-connues { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #4aa63e; }

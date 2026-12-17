@@ -352,10 +352,13 @@ window.H = window.H || {};
       t = H.el("div#toast", { role: "status" });
       document.body.appendChild(t);
     }
-    t.textContent = echange(texte);
+    // (un guillemet, un « ! » ou un « : » ne part jamais seul à la ligne ; les noms entre guillemets en jaune)
+    const propre = String(echange(texte)).replace(/« /g, "«\u00a0").replace(/ ([»!?:;])/g, "\u00a0$1");
+    t.replaceChildren(...propre.split(/(«[^»]*»)/).filter(Boolean).map((m) => (m[0] === "«" ? H.el("b", null, m) : m)));
     t.classList.add("visible");
     clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove("visible"), ms || 2600);
+    // (un long message reste le temps d'être lu)
+    t._t = setTimeout(() => t.classList.remove("visible"), ms || Math.max(2600, propre.length * 55));
   };
 })();
 

@@ -201,7 +201,7 @@ button.bocal { font: inherit; color: inherit; background: none; border: 0; paddi
 .bocal.choisi .bocal-image { transform: translateY(-6px); }
 .barre-melange {
   position: sticky;
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(10px + var(--pied, 0px) + env(safe-area-inset-bottom));
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;

@@ -271,6 +271,7 @@
 
   // pour le terrain : prendre un bébé plante dans la caisse
   H.serre = {
+    levees: () => serre().pots.filter((x) => x && H.d.plante(x.p) && avancement(x) >= 1).length,
     bebes: () => Object.entries(serre().bebes).filter(([, n]) => n > 0),
     prendre(id) {
       const s = serre();

@@ -285,8 +285,24 @@
   let conteneur = null;
   let choixOuvert = null; // le panneau « Choisir quoi réviser » reste ouvert entre deux clics
 
+  // La petite séance : cinq minutes de vrai travail (on ne compte pas plus d'une minute par carte, si
+  // on lève le nez). Les cartes à revoir d'abord, les plus en retard, et une nouvelle de temps en temps.
+  const MINUTES = 5, COURTE_DES = 12;
+  function fileCourte(file) {
+    const vues = file.filter((c) => etat(c.id)), neuves = file.filter((c) => !etat(c.id)).slice(0, vues.length ? 5 : 15), out = [];
+    vues.forEach((c, i) => { out.push(c); if (i % 4 === 3 && neuves.length) out.push(neuves.shift()); });
+    return out.concat(neuves);
+  }
+
   let derniersParams = [];
   function accueil(params) {
+    // (« #cartes/court », depuis la ferme : la petite séance commence tout de suite)
+    if (params && params[0] === "court") {
+      history.replaceState(null, "", "#cartes");
+      params = [];
+      const f0 = filtre(), file = fileDeRevision(f0).file;
+      if (file.length) { derniersParams = []; return revision(fileCourte(file), f0, MINUTES); }
+    }
     derniersParams = params || [];
     const y = window.scrollY;
     conteneur.innerHTML = "";
@@ -314,10 +330,15 @@
         H.el("span", null, H.el("strong", null, String(info.fragiles)), " fragiles"),
         H.el("span.discret", null, info.total + " cartes dans la sélection")
       ),
-      H.el("button.bouton.commencer", {
-        type: "button",
-        onclick: () => (info.file.length ? revision(info.file, f) : H.toast("Rien à réviser pour l’instant avec ce choix")),
-      }, info.file.length ? "Commencer (" + info.file.length + " cartes)" : "Rien à réviser maintenant")
+      // une petite séance d'abord ; la séance complète reste juste à côté
+      info.file.length > COURTE_DES
+        ? H.el("div.choix-seance", null,
+          H.el("button.bouton.commencer", { type: "button", onclick: () => revision(fileCourte(info.file), f, MINUTES) }, MINUTES + " minutes"),
+          H.el("button.bouton.petit.tout-reviser", { type: "button", onclick: () => revision(info.file, f) }, "Tout (" + info.file.length + " cartes)"))
+        : H.el("button.bouton.commencer", {
+          type: "button",
+          onclick: () => (info.file.length ? revision(info.file, f) : H.toast("Rien à réviser pour l’instant avec ce choix")),
+        }, info.file.length ? "Commencer (" + info.file.length + " carte" + (info.file.length > 1 ? "s" : "") + ")" : "Rien à réviser maintenant")
     );
     // une fenêtre à onglets : réviser, puis ce qu'il y a autour
     conteneur.appendChild(H.bureau.onglets([
@@ -624,9 +645,11 @@
   }
 
   // --- séance de révision -------------------------------------------------------------
-  function revision(file, f) {
+  function revision(file, f, minutes) {
     file = file.slice();
     let faites = 0, reussies = 0, avertiPause = false;
+    let travail = 0, debutCarte = 0; // (le temps passé sur les cartes, pour une petite séance)
+    const niveauxAvant = new Map(); // ce qu'on savait de chaque plante avant la séance
     const gains = {};
     const total = () => faites + file.length;
 
@@ -641,24 +664,29 @@
       if (H.journal && faites) H.journal.noter("cartes:" + Date.now(), "j’ai révisé " + faites + " flashcartes, et j’en ai réussi " + reussies);
       zone.appendChild(H.el("div.carte.carte-fin", null,
         H.el("h2", null, "Séance terminée"),
-        H.el("p", null, faites + " réponses, dont " + reussies + " réussies."),
+        H.el("p", null, faites + " réponse" + (faites > 1 ? "s" : "") + ", dont " + reussies + " réussie" + (reussies > 1 ? "s" : "") + "."),
+        epanouies(niveauxAvant),
         Object.keys(gains).length
           ? H.el("p.gains", null, "Gagné : ", Object.entries(gains).map(([k, n]) => H.el("span.gain", null, H.el("img", { src: H.ressources.icone(k, 2), alt: "" }), "+" + n + " ")))
           : null,
         H.el("div.boutons-bas", null,
-          H.el("a.bouton", { href: "#terrain" }, "Aller au terrain"),
+          minutes && file.length ? H.el("button.bouton", { type: "button", onclick: () => revision(file, f, minutes) }, "Encore " + minutes + " minutes") : null,
+          H.el("a.bouton", { href: "#terrain" }, "Aller aux jardins"),
           H.el("button.bouton", { type: "button", onclick: () => accueil([]) }, "Retour aux flashcartes")
         )
       ));
     };
 
     const suivante = () => {
-      if (!file.length) return fin();
+      if (debutCarte) travail += Math.min(MIN, Date.now() - debutCarte);
+      if (!file.length || (minutes && travail >= minutes * MIN)) return fin();
+      debutCarte = Date.now();
       const c = file.shift();
       const s = etat(c.id);
+      if (c.plante && !niveauxAvant.has(c.plante)) niveauxAvant.set(c.plante, connaissance(c.plante));
       zone.innerHTML = "";
       const progression = H.el("div.progression", null,
-        H.el("span", null, (faites + 1) + " / " + (total() + 1)),
+        H.el("span", null, minutes ? "encore " + Math.max(1, Math.ceil(minutes - travail / MIN)) + " min" : (faites + 1) + " / " + (total() + 1)),
         H.el("button.bouton.petit.discret-bouton", { type: "button", onclick: fin }, "Arrêter là")
       );
       const carte = H.el("div.carte", { tabindex: "0" });
@@ -778,5 +806,33 @@
     },
   };
 
-  H.cartes = { toutesLesCartes, prochainEtat, duree };
+  // --- ce qu'on sait d'une plante -------------------------------------------------------------
+  // 0 : pas encore apprise ; 1 : une carte sue ; 2 : deux cartes qui tiennent quatre jours ; 3 : trois
+  // cartes qui tiennent deux semaines. Au jardin, plus on la connaît, plus elle s'épanouit.
+  let connues = null, connuesCle = null;
+  function connaissance(id) {
+    const cle = H.monde + "|" + (H.jeu.modifieLe || 0);
+    if (!connues || connuesCle !== cle) {
+      connues = new Map(); connuesCle = cle;
+      for (const [k, s] of Object.entries(H.jeu.cartes || {})) {
+        if (!s || s.apprentissage || /^(tisane|tisane-role|perso)\|/.test(k)) continue;
+        const pid = k.split("|")[0], e = connues.get(pid) || [0, 0, 0];
+        e[0]++; if (s.intervalle >= 4) e[1]++; if (s.intervalle >= 14) e[2]++;
+        connues.set(pid, e);
+      }
+    }
+    const e = connues.get(id);
+    return !e ? 0 : e[2] >= 3 ? 3 : e[1] >= 2 ? 2 : 1;
+  }
+  // à la fin d'une séance : les plantes qu'on connaît mieux qu'avant
+  function epanouies(avant) {
+    connues = null;
+    const mieux = [...avant].filter(([id, n]) => connaissance(id) > n).map(([id]) => H.d.plante(id)).filter(Boolean);
+    if (!mieux.length) return null;
+    const auJardin = new Set(Object.values(H.jeu.iles || {}).flatMap((i) => (i && !i.supprime && !i.croquis ? Object.values(i.plantes || {}).map((x) => x.p) : [])));
+    const ici = mieux.filter((p) => auJardin.has(p.id)), l = (ici.length ? ici : mieux).slice(0, 4).map((p) => p.nom).join(", ");
+    return H.el("p.mieux-connues", null, (ici.length ? "Ça s’épanouit dans tes jardins : " : "Tu connais mieux : ") + l + ".");
+  }
+
+  H.cartes = { toutesLesCartes, prochainEtat, duree, connaissance, aRevoir: () => fileDeRevision(filtre()).dues };
 })();

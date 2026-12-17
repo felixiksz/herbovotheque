@@ -1194,13 +1194,22 @@
   // Quand toute la ferme tient à l'écran, on la centre (sous les boutons du haut) ; sinon la caméra
   // suit ƟvƟ, sans sortir de la ferme
   function hautCamera(y) {
-    const cache = zoneBoutons(), bande = (cache ? cache.b : 0) + 26;
+    const cache = zoneBoutons(), bande = (cache ? cache.b : 0) + 26, pied = placeDuBas();
+    // (sur téléphone, la ferme se pose au-dessus de « Aujourd'hui » ; s'il manque un peu de place, elle
+    // monte au plus haut, juste sous la bande de ciel)
+    if (pied && Ht - bande >= FERME.b - FERME.h) return Math.round(Math.max((FERME.h + FERME.b) / 2 - (Ht - pied + bande) / 2, Math.min(FERME.h - bande, FERME.b - (Ht - pied))));
     if (Ht - bande >= FERME.b - FERME.h) return Math.round((FERME.h + FERME.b) / 2 - (Ht + bande) / 2);
     return Math.min(y, Math.max(OY - 50 - bande, OY + 226 - Ht));
   }
   function largeCamera(x) {
     if (W >= FERME.d - FERME.g) return Math.round((FERME.g + FERME.d) / 2 - W / 2);
     return Math.max(FERME.g - 10, Math.min(FERME.d + 10 - W, x));
+  }
+  // ce que « Aujourd'hui », les post-it et la météo prennent en bas d'un téléphone, dans le dessin
+  function placeDuBas() {
+    if (!scene || innerWidth > 640 || scene.amenager) return 0;
+    const c = scene.boite.querySelector(".coin-ferme"), b = scene.toile.getBoundingClientRect();
+    return c && b.height ? Math.max(0, ((b.bottom - c.getBoundingClientRect().top) / b.height) * Ht) : 0;
   }
   // la place des boutons du haut (Aménager, Les îles, Réglages), dans les coordonnées du dessin
   function zoneBoutons() {
@@ -2219,7 +2228,7 @@
         I.bouton(I.image("reglages"), "Réglages", null, "#reglages")
       );
       // dans le coin en bas à gauche : les post-it de la to-do liste, au-dessus de l'heure et de la météo
-      boite.append(toile, etiquette, H.el("div.coin-ferme", null, H.taches && H.taches.postits ? H.taches.postits() : null, heureMeteo), boutons);
+      boite.append(toile, etiquette, H.el("div.coin-ferme", null, H.aujourdhui ? H.aujourdhui.liste() : null, H.taches && H.taches.postits ? H.taches.postits() : null, heureMeteo), boutons);
       c.appendChild(boite);
       const depart = H.ciel.nuitCalme() ? "maison" : H.local.dernierLieu && parId[H.local.dernierLieu] ? H.local.dernierLieu : "maison";
       const [px, py] = porte(parId[depart]);
