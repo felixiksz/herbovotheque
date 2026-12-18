@@ -2,7 +2,6 @@
 
 /* (le titre attend un instant sa police manuscrite plutôt que de s'afficher dans une autre) */
 @font-face { font-family: "Beth Ellen"; src: url("../fonts/beth-ellen.woff2") format("woff2"); font-display: block; }
-@font-face { font-family: "Kumar One"; src: url("../fonts/kumar-one.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Suez One"; src: url("../fonts/suez-one.woff2") format("woff2"); font-display: swap; }
 /* VT323 : la police pixel des menus des scènes (le Ɵ, qu'elle n'a pas, vient de Suez One) */
 @font-face { font-family: "VT323"; src: url("../fonts/vt323.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -31,8 +30,10 @@
   --ciel-haut: #8cc8f2;
   --ciel-bas: #e6f4ff;
   --titre: "Beth Ellen", "Caudex", cursive;
-  --texte: "Caudex", Georgia, serif;
-  --terrain: "Suez One", "Caudex", serif;
+  /* tout en pixel ; l'écriture à la main seulement pour les titres et les lettres (Suez One ne sert
+     qu'au Ɵ, que VT323 n'a pas) */
+  --texte: "VT323", "Suez One", monospace;
+  --terrain: "VT323", "Suez One", monospace;
   --rayon: 6px;
   --marge: 16px;
   color-scheme: light;
@@ -61,6 +62,8 @@ body {
   min-height: 100dvh;
   font-family: var(--texte);
   font-size: 17px;
+  font-size-adjust: 0.5;
+  letter-spacing: 0.02em;
   line-height: 1.55;
   color: var(--encre);
   background-color: var(--papier);
@@ -86,7 +89,7 @@ h1, h2, h3 { font-weight: normal; margin: 0 0 0.4em; }
 h1, h2, .titre-jeu { font-family: var(--titre); letter-spacing: 0.01em; }
 h1 { font-size: 2.1rem; line-height: 1.5; }
 h2 { font-size: 1.7rem; line-height: 1.5; }
-h3 { font-family: var(--texte); font-weight: 700; font-size: 1.05rem; }
+h3 { font-family: var(--texte); font-weight: 400; font-size: 1.15rem; }
 
 a { color: inherit; }
 
@@ -99,7 +102,7 @@ a { color: inherit; }
 /* --- boutons : filet fin, et le fluo comme un coup de surligneur --- */
 .bouton, button.bouton {
   font: inherit;
-  font-family: "Suez One", var(--texte);
+  font-family: var(--texte);
   font-size: 0.98rem;
   color: var(--encre);
   background: transparent;
@@ -319,7 +322,7 @@ label { font-size: 0.95rem; }
   position: absolute;
   right: 8px;
   bottom: 6px;
-  font-family: "Courier New", monospace;
+  font-family: var(--texte);
   font-weight: bold;
   font-size: 0.8rem;
   color: #ff8a1e;
@@ -378,7 +381,7 @@ label { font-size: 0.95rem; }
   display: flex; align-items: center; gap: 10px;
   margin: 0 -16px 12px; padding: 0 12px; min-height: 32px;
   border-bottom: 1.5px solid var(--encre);
-  font: 400 1rem "Suez One", var(--texte);
+  font: 400 1rem var(--texte);
   list-style: none; cursor: default;
 }
 :is(details.cartes-choix, details.cartes-stats, details.cartes-perso, details.cartes-recompenses) > summary { cursor: pointer; }
@@ -507,7 +510,7 @@ label { font-size: 0.95rem; }
 #scene-verrou { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; z-index: 0; }
 .verrou > :not(canvas) { position: relative; z-index: 1; }
 .verrou .titre-jeu { color: #f3f0dc; text-shadow: 3px 3px 0 #23214a; margin: 0 0 30dvh; }
-.verrou[data-moment="nuit"] .titre-jeu { font: 400 clamp(1.9rem, 7.5vw, 3.4rem)/1.1 "Suez One", serif; margin-bottom: 26dvh; }
+.verrou[data-moment="nuit"] .titre-jeu { font: 400 clamp(1.9rem, 7.5vw, 3.4rem)/1.1 var(--titre); margin-bottom: 26dvh; }
 .verrou[data-moment] form { gap: 10px; width: min(360px, calc(100% - 24px)); align-items: stretch; text-align: left; }
 .verrou[data-moment] input { text-align: left; background: transparent; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; padding: 2px 0; box-shadow: none; outline: none; }
 .verrou[data-moment] button[type=submit] { align-self: flex-end; background: none; border: 0; box-shadow: none; padding: 0; cursor: pointer; }

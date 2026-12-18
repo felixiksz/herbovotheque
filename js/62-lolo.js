@@ -349,8 +349,8 @@
         { montrer: "css:.aujourdhui", t: "« Aujourd’hui » : ce qui t’attend, en trois lignes au plus. Un clic, et tu y es. Si rien ne presse, c’est écrit aussi !" },
         innerWidth <= 640
           ? { montrer: "css:.barre-pouce", t: "En bas, sous ton pouce : la ferme, les jardins, les cartes, l’herbothèque. Et « Plus » pour tout le reste, avec la note rapide et les réglages." }
-          : { montrer: "css:.icones-scene", t: "En haut à droite : la truelle pour aménager la ferme, la pousse pour aller aux jardins, le rouage pour les réglages." },
-        { ouvrir: "Aménager la ferme", montrer: ["Déplacer", "Tourner", "Ferme d’origine"], t: "Avec la truelle, tu poses des chemins, du gravier, une prairie fleurie, des plantes… « Déplacer » et « Tourner » bougent les maisons et les arbres. « Ferme d’origine » remet tout comme au début." },
+          : { montrer: "css:.icones-scene", t: "En haut à droite : la pelle pour aménager la ferme, la pousse pour aller aux jardins, le rouage pour les réglages." },
+        { ouvrir: "Aménager la ferme", montrer: ["Déplacer", "Tourner", "Ferme d’origine"], t: "Avec la pelle, tu poses des chemins, du gravier, une prairie fleurie, des plantes… « Déplacer » et « Tourner » bougent les maisons et les arbres. « Ferme d’origine » remet tout comme au début." },
         { cliquer: "Terminer", montrer: innerWidth <= 640 ? "css:.plus-pouce" : "css:.note-rapide-bouton", t: "Le petit carnet (ou " + H.touche("J") + "), c’est pour noter vite, même les mains pleines de terre : la note file dans le carnet, page « Notes rapides »." },
         { montrer: "css:.postits", t: "En bas à gauche, les post-it de ta to-do liste : tu peux les cocher direct, ou les replier." },
       ] },

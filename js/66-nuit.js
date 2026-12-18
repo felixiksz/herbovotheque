@@ -3326,7 +3326,7 @@
       // le nom de ce qu'on survole
       if (survol) {
         const k = toile.width / MI.L, [x0, y0, x1] = survol.r;
-        ctx.font = Math.round(13 * dpr) + "px 'Suez One', serif";
+        ctx.font = Math.round(18 * dpr) + "px VT323, monospace";
         const tw = ctx.measureText(survol.nom).width, x = Math.max(4, Math.min(toile.width - tw - 12, ((x0 + x1) / 2) * k - tw / 2)), y = Math.max(18 * dpr, y0 * k - 6 * dpr);
         ctx.fillStyle = "#23214a"; ctx.fillRect(x - 6, y - 15 * dpr, tw + 12, 20 * dpr);
         ctx.fillStyle = "#f3f0dc"; ctx.fillText(survol.nom, x, y);

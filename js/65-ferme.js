@@ -2223,7 +2223,7 @@
       // en haut à droite, trois icônes comme sur les jardins : aménager la ferme, le terrain, les réglages
       const I = H.icones;
       const boutons = H.el("div.pastilles-scene.icones-scene", null,
-        I.bouton(I.image("truelle"), "Aménager la ferme", () => scene && basculerAmenager(!scene.amenager)),
+        I.bouton(I.image("pelle"), "Aménager la ferme", () => scene && basculerAmenager(!scene.amenager)),
         I.bouton(I.image("pousse"), "Terrain", null, "#terrain"),
         I.bouton(I.image("reglages"), "Réglages", null, "#reglages")
       );

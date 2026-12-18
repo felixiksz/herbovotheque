@@ -1,4 +1,4 @@
-/* Terrain : archipel, île, outils (police Kumar One), bulles de dialogue */
+/* Terrain : archipel, île, outils, bulles de dialogue */
 
 .vue-terrain { max-width: none; }
 .terrain-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
@@ -170,7 +170,7 @@ a.carte-ile:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px;
 .scene-maison { display: block; width: 100%; height: 100%; touch-action: manipulation; }
 .sortie-maison {
   position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; z-index: 2;
-  font: 0.85rem "Suez One", var(--texte); color: #f2f0e8; text-decoration: none;
+  font: 1.1rem var(--texte); color: #f2f0e8; text-decoration: none;
   background: rgba(35, 33, 74, 0.72); border-radius: 999px; padding: 3px 12px 4px;
 }
 .sortie-maison:hover, .sortie-maison:focus-visible { background: #23214a; outline: 2px solid #ff5b4f; }
@@ -266,7 +266,7 @@ a.carte-ile:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px;
 :root[data-vue="village"] .village { border: 0; border-radius: 0; position: relative; margin: 0 auto; max-width: calc(100vh / 0.6); }
 .pastilles-scene { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); display: flex; gap: 6px; z-index: 2; }
 .pastille-scene {
-  font: 0.85rem "Suez One", var(--texte); color: #f2f0e8; text-decoration: none; cursor: pointer;
+  font: 1.1rem var(--texte); color: #f2f0e8; text-decoration: none; cursor: pointer;
   background: rgba(35, 33, 74, 0.72); border: 0; border-radius: 999px; padding: 3px 12px 4px;
 }
 .pastille-scene:hover, .pastille-scene:focus-visible { background: #23214a; outline: 2px solid #ff5b4f; }
@@ -707,3 +707,28 @@ button.case-rencontre { cursor: pointer; }
 .cadre-rencontre { display: grid; place-items: center; width: 100%; height: 92px; margin-bottom: 4px; background: #9fb98a; border: 1.5px solid var(--encre); }
 .case-rencontre.inconnue .cadre-rencontre { background: #2a2c6a; }
 button.case-rencontre:is(:hover, :focus-visible) .cadre-rencontre { outline: 2px solid var(--bleu-choix); outline-offset: 2px; }
+
+/* --- tous les boutons, partout : le biseau (la lumière en haut à gauche, l'ombre bleue en bas à
+   droite). Le principal en jaune, celui qui est choisi enfoncé, avec son texte en jaune. Restent à
+   part : les menus à curseur ▶ des scènes et des dialogues, les liens discrets et les icônes.
+   (le :not(#_) passe devant les anciennes variantes, sans avoir à les défaire une à une) --- */
+:root:not(#_) :is(.bouton, .bouton-pixel, .bouton-trait):not(.discret-bouton, .bouton-icone):not(:is(.outils-ferme, .outils-terrain, .options-outil, .pied-ile, .actions-balade, .choix-nuit, .menu-scene, .dialogue-choix, .terrain-tete, .modes-ile) *) {
+  background: #1b1d4a; color: #f3f0dc; border: 0; border-radius: 0; text-decoration: none; text-transform: none;
+  box-shadow: inset 2px 2px 0 #4f55a8, inset -2px -2px 0 #10102e, 4px 4px 0 rgba(15, 16, 53, 0.45);
+  font: 1.25rem/1.1 var(--menu-police); letter-spacing: 0.02em; padding: 5px 14px 7px; outline: none;
+}
+:root:not(#_) :is(.bouton, .bouton-pixel, .bouton-trait):not(.discret-bouton, .bouton-icone):not(:is(.outils-ferme, .outils-terrain, .options-outil, .pied-ile, .actions-balade, .choix-nuit, .menu-scene, .dialogue-choix, .terrain-tete, .modes-ile) *):is(:hover, :focus-visible) {
+  box-shadow: inset 2px 2px 0 #f6ee55, inset -2px -2px 0 #10102e, 4px 4px 0 rgba(15, 16, 53, 0.45);
+}
+:root:not(#_) :is(.bouton[type="submit"], .bouton.principal, .bouton-pixel):not(.discret-bouton):not(:is(.outils-ferme, .outils-terrain, .options-outil, .pied-ile, .actions-balade, .choix-nuit, .menu-scene, .dialogue-choix, .terrain-tete, .modes-ile) *) {
+  background: #f6ee55; color: #23214a; box-shadow: inset 2px 2px 0 #fffbb0, inset -2px -2px 0 #c9a92e, 4px 4px 0 rgba(15, 16, 53, 0.45);
+}
+:root:not(#_) :is(.bouton[type="submit"], .bouton.principal, .bouton-pixel):not(.discret-bouton):not(:is(.outils-ferme, .outils-terrain, .options-outil, .pied-ile, .actions-balade, .choix-nuit, .menu-scene, .dialogue-choix, .terrain-tete, .modes-ile) *):is(:hover, :focus-visible) {
+  background: #fff47a; box-shadow: inset 2px 2px 0 #fffbd0, inset -2px -2px 0 #c9a92e, 4px 4px 0 rgba(15, 16, 53, 0.45);
+}
+:root:not(#_) :is(.bouton, .bouton-pixel, .bouton-trait):is(.actif, [aria-pressed="true"]):not(.discret-bouton, .bouton-icone):not(:is(.outils-ferme, .outils-terrain, .options-outil, .pied-ile, .actions-balade, .choix-nuit, .menu-scene, .dialogue-choix, .terrain-tete, .modes-ile) *),
+:root:not(#_) :is(.bouton, .bouton-pixel, .bouton-trait):not(.discret-bouton, .bouton-icone, :disabled):not(:is(.outils-ferme, .outils-terrain, .options-outil, .pied-ile, .actions-balade, .choix-nuit, .menu-scene, .dialogue-choix, .terrain-tete, .modes-ile) *):active {
+  background: #2c2f6e; color: #f6ee55; transform: translate(2px, 2px); box-shadow: inset 2px 2px 0 #10102e, inset -2px -2px 0 #4f55a8;
+}
+:root:not(#_) .bouton.petit:not(.discret-bouton, .bouton-icone) { font-size: 1.05rem; padding: 2px 9px 4px; }
+:root:not(#_) :is(.bouton, .bouton-pixel, .bouton-trait):disabled { opacity: 0.45; cursor: default; transform: none; }

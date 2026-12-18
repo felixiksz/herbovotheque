@@ -1070,7 +1070,7 @@
 
 
   // --- les icônes en pixels de l'écran des îles (12 × 12, dans le style du bureau) ---------------
-  const PAL_ICONE = { k: "#23214a", w: "#f3f0dc", b: "#3d5ee8", B: "#a8d8ec", m: "#f4a3b8", M: "#c93f6e", v: "#4aa63e", V: "#2f6b35", y: "#f6ee55", g: "#c6c8dc", G: "#8d90b0", n: "#b9834f", N: "#7a4520" };
+  const PAL_ICONE = { k: "#23214a", w: "#f3f0dc", b: "#3d5ee8", B: "#a8d8ec", m: "#f4a3b8", M: "#c93f6e", v: "#4aa63e", V: "#2f6b35", y: "#f6ee55", g: "#c6c8dc", G: "#8d90b0", n: "#b9834f", N: "#7a4520", o: "#e9b44c" };
   const ICONES_ILE = {
     // un petit oiseau bleu en vol, de profil : l'aile levée, l'œil, le bec jaune, la queue
     oiseau: ["............", "............", "..bb........", "..bBb.......", "...bBb......", "...bBBb..bb.", "....bBBbbwby", "BBbbbbbbbbb.", ".BbbbbbbbB..", "...BBBBBB...", "............", "............"],
@@ -1080,8 +1080,8 @@
     cerveau: ["............", "...kkkkkk...", "..kmmMmmmk..", ".kmmmMmMmmk.", ".kmMmMmmMmk.", "kmmMmmMmmmmk", "kmmmMmmMmMmk", ".kmMmmMmmmk.", ".kmmMmmMmmk.", "..kkkkkkkk..", "....kmmk....", "....kkkk...."],
     exporter: ["..kkkkkk....", "..kwwwwkk...", "..kwwwwkwk..", "..kwwwwkkkk.", "..kwwwwwwwk.", "..kwwwvwwwk.", "..kwwwvvwwk.", "..kwvvvvvwk.", "..kwwwvvwwk.", "..kwwwvwwwk.", "..kwwwwwwwk.", "..kkkkkkkkk."],
     reglages: ["....kkkk....", ".kk.kggk.kk.", ".kgkkggkkgk.", "..kggggggk..", "kkggkkkkgGkk", "kgggk..kgGGk", "kgggk..kgGGk", "kkggkkkkGGkk", "..kgGGGGGk..", ".kGkkGGkkGk.", ".kk.kGGk.kk.", "....kkkk...."],
-    // la truelle (aménager) et la pousse (le terrain), comme sur le bureau
-    truelle: ["............", "........kk..", ".......kgGk.", "......kggk..", ".....kggk...", "....kgGk....", "...kkkk.....", "..knNk......", ".knNk.......", "knNk........", "kkk.........", "............"],
+    // la pelle (aménager) et la pousse (le terrain), comme sur le bureau
+    pelle: ["....oooo....", "....o..o....", ".....oo.....", ".....oo.....", ".....oo.....", ".....oo.....", "..gggggggg..", "..gwggggGg..", "..gwggggGg..", "..ggggggGg..", "...gggGGg...", ".....gg....."],
     pousse: ["............", "...vv..vv...", "..vVVvvVVv..", "..vVVVVVVv..", "...vvVVvv...", ".....VV.....", ".....VV.....", "....nnnn....", "..nnnnnnnn..", ".nnnnnnnnnn.", "knnnnnnnnnnk", "kkkkkkkkkkkk"],
     // un papillon rose et une abeille, pour les animaux à emmener
     papillon: ["..N...N.....", "...N.N......", "mmm.N.mmm...", "mMmmNmmMm...", "mmmmNmmmm...", ".mm.N.mm....", ".MMMNMMM....", "..MM.MM.....", ".......wwB..", "......yNyyNN", ".....yyNyyNN", "......yNyyN."],
@@ -2607,7 +2607,7 @@
       if (visible) debout.push({ prof: lx + place.y + 0.5, dessin: () => {
         const [sx, sy] = projH(lx, place.y);
         H.pixel.dessiner(ctx, galope ? "loloGalop" : H.memeDehors && H.memeDehors() ? "loloSansMeme" : "lolo", sx, sy - (galope && image % 2 ? 2 : 0), 2, image);
-        if (!galope && Math.floor(t / 1400) % 2) { ctx.font = "10px 'Suez One', serif"; ctx.fillStyle = "#ff2e9a"; ctx.fillText("rrr", sx + 12, sy - 60); }
+        if (!galope && Math.floor(t / 1400) % 2) { ctx.font = "14px VT323, monospace"; ctx.fillStyle = "#ff2e9a"; ctx.fillText("rrr", sx + 12, sy - 60); }
       } });
     }
     if (vue.loloVisite && vue.loloVisite.course) {
@@ -2883,7 +2883,7 @@
       const image = galope ? Math.floor(maintenant / 90) % 4 : Math.floor(maintenant / 700) % 2;
       if (visible) H.pixel.dessiner(ctx, galope ? "loloGalop" : H.memeDehors && H.memeDehors() ? "loloSansMeme" : "lolo", lx * T, place.y * T - (galope && image % 2 ? 2 : 0), 2, image);
       if (visible && !galope && Math.floor(maintenant / 1400) % 2) {
-        ctx.font = "10px 'Suez One', serif";
+        ctx.font = "14px VT323, monospace";
         ctx.fillStyle = "#ff2e9a";
         ctx.fillText("rrr", (place.x + 0.4) * T, (place.y - 1.9) * T);
       }
@@ -4383,11 +4383,11 @@
     const k = T * vue.zoom * vue.dpr;
     const y0 = vue.toile.height + 14 * vue.dpr;
     ctx.fillStyle = "#23214a";
-    ctx.font = (16 * vue.dpr) + "px 'Suez One', serif";
+    ctx.font = (22 * vue.dpr) + "px VT323, monospace";
     ctx.fillText(ile.nom + " — " + ile.largeur + " × " + ile.longueur + " m", 12 * vue.dpr, y0 + 14 * vue.dpr);
     const unMetre = k / ile.caseM;
     ctx.fillRect(c.width - unMetre - 20 * vue.dpr, y0 + 8 * vue.dpr, unMetre, 3 * vue.dpr);
-    ctx.font = (12 * vue.dpr) + "px Caudex, serif";
+    ctx.font = (17 * vue.dpr) + "px VT323, monospace";
     ctx.fillText("1 m", c.width - unMetre - 20 * vue.dpr, y0 + 28 * vue.dpr);
     c.toBlob((b) => {
       const url = URL.createObjectURL(b);

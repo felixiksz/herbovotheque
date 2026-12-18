@@ -129,7 +129,7 @@ a.pastille-valeur:hover { background: var(--surligne); color: #23214a; }
 /* les photos libres (Wikimedia Commons) */
 .cadres-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 .cadre-photo { margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.cadre-photo figcaption { font-family: "Suez One", var(--texte); font-size: 0.9rem; }
+.cadre-photo figcaption { font-family: var(--texte); font-size: 0.9rem; }
 .cadre-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--encre); border-radius: 4px; background: rgba(35, 33, 74, 0.06); }
 .cadre-photo img[hidden] { display: none; }
 .credit-photo { margin: 0; font-size: 0.75rem; line-height: 1.3; opacity: 0.8; overflow-wrap: anywhere; }
