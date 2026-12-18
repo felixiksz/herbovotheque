@@ -546,8 +546,59 @@
     return c.toDataURL("image/png");
   }
 
+  // --- notre jardin : le même chez ƟvƟ et chez Mesi (dans ses deux mondes) ----------------------
+  // Chacun·e y plante avec ses plantes ; celles que l'autre n'a pas arrivent avec leur nom et ce
+  // qu'il faut pour le jardin (jamais la fiche chinoise). La fusion case par case est dans 15-synchro.js.
+  const JARDIN_COMMUN = "notre-jardin";
+  const partage = () => H.local.role !== "testeur";
+  function creerJardinCommun() {
+    if (!partage() || (H.jeu.iles || {})[JARDIN_COMMUN]) return;
+    // (daté du tout début : si l'autre l'a déjà arrangé, c'est sa version qui compte)
+    H.jeu.iles = Object.assign({}, H.jeu.iles, { [JARDIN_COMMUN]: {
+      id: JARDIN_COMMUN, nom: "Notre jardin", largeur: 6, longueur: 5, caseM: 0.5, cols: 12, lignes: 10, croquis: false, commun: true,
+      expo: "Plein soleil", sol: ["Limoneux", "Bien drainé"], notes: "", cases: {}, plantes: {}, retires: {}, fiches: {}, creeLe: 1, modifieLe: 1 } });
+    H.d.changer("jeu");
+  }
+  // les plantes de l'autre qu'on n'a pas encore : elles rejoignent l'herbier, comme pour une île offerte
+  function accueillirPlantes() {
+    const ile = H.jeu && (H.jeu.iles || {})[JARDIN_COMMUN];
+    if (!ile || !ile.fiches) return;
+    let n = 0;
+    for (const [pid, p] of Object.entries(ile.fiches)) {
+      if (H.d.plante(pid) || !Object.values(ile.plantes || {}).some((pl) => pl.p === pid)) continue;
+      H.herbier.plantes[pid] = Object.assign({}, p, { offertePar: autre(), modifieLe: H.maintenant() });
+      n++;
+    }
+    if (n) { H.d.invalider(); H.d.changer("herbier"); }
+  }
+  H.sur("donnees", (q) => { if (q === "jeu") accueillirPlantes(); });
+  function noterPlantation(ile, pl) {
+    if (!ile.commun) return;
+    pl.par = moi(); pl.ici = pl.le;
+    const p = H.d.plante(pl.p);
+    if (p && !(ile.fiches || {})[p.id]) ile.fiches = Object.assign({}, ile.fiches, { [p.id]: p.pc && H.pharmacopee ? H.pharmacopee.pourOvo(p) : JSON.parse(JSON.stringify(p)) });
+  }
+  function noterRetrait(ile, k) {
+    if (ile.commun) ile.retires = Object.assign({}, ile.retires, { [k]: H.maintenant() });
+  }
+  // en arrivant : ce que l'autre a planté depuis la dernière visite
+  function nouvellesDeLAutre(ile) {
+    const vu = (H.local.notreJardinVu || 0), compte = new Map();
+    for (const pl of Object.values(ile.plantes || {})) {
+      if (pl.par !== autre() || (pl.ici || pl.le) <= vu) continue;
+      const p = H.d.plante(pl.p);
+      if (p) compte.set(p.nom, (compte.get(p.nom) || 0) + 1);
+    }
+    H.d.majLocal((l) => (l.notreJardinVu = H.maintenant()));
+    if (!compte.size) return;
+    const liste = [...compte].map(([n, k]) => (k > 1 ? n + " (" + k + ")" : n));
+    setTimeout(() => H.toast(NOMS[autre()] + " a planté : " + liste.join(", ") + ".", 7000), 900);
+  }
+
   function archipel(conteneur) {
     renommerJardinSecret();
+    creerJardinCommun();
+    accueillirPlantes();
     // (la fenêtre s'appelle déjà « Les îles » : pas de titre, un bouton et une ligne d'aide en pixels)
     conteneur.appendChild(H.el("div.archipel-tete", null,
       H.el("button.bouton-pixel", { type: "button", onclick: nouvelleIle }, "Nouveau jardin"),
@@ -596,6 +647,7 @@
     const c = ile.cadeau && (H.jeu.cadeaux || {})[ile.cadeau];
     if (c && !c.supprime) return c.recuLe ? "offert à " + NOMS[c.pour] + " ✓" : "surprise pour " + NOMS[c.pour] + " · " + dateLisible(c.le);
     if (ile.aOffrir) return "surprise à offrir";
+    if (ile.commun) return "à deux, avec " + NOMS[autre()];
     if (ile.offertePar) return "cadeau de " + NOMS[ile.offertePar];
     return ile.croquis ? "croquis" : "jardin de jeu";
   }
@@ -1057,6 +1109,7 @@
     // (le jardin de Lóló et Mémé se met à jour aussi quand on l'ouvre directement, sans passer par
     // la liste des jardins)
     if (id === ILE_SECRETE && ileSecreteOuverte()) mettreAJourIleSecrete();
+    if (id === JARDIN_COMMUN) { creerJardinCommun(); accueillirPlantes(); }
     const ile = (H.jeu.iles || {})[id];
     if (!ile || ile.supprime || (ile.secrete && !ileSecreteOuverte())) {
       conteneur.appendChild(H.el("p", null, "Ce jardin n’existe pas (ou pas encore). ", H.el("a", { href: "#terrain" }, "Retour aux jardins")));
@@ -1068,6 +1121,7 @@
       const [x, y] = k.split(",").map(Number);
       pousser(ile, x, y, pl, maintenant);
     }
+    if (ile.commun) nouvellesDeLAutre(ile);
     if (solsAmeliores.length) {
       sauver(ile);
       setTimeout(() => H.toast("Le sol s’est amélioré autour de : " + solsAmeliores.join(" ; "), 6000), 800);
@@ -3356,8 +3410,9 @@
     } else {
       const t = caseDe(ile, nx, ny).t, k = cle(nx, ny);
       if (t === "eau" || t === "chemin" || (ile.plantes || {})[k]) return false;
-      ile.plantes = Object.assign({}, ile.plantes, { [k]: ile.plantes[cle(p.x, p.y)] });
+      ile.plantes = Object.assign({}, ile.plantes, { [k]: ile.commun ? Object.assign({}, ile.plantes[cle(p.x, p.y)], { ici: H.maintenant() }) : ile.plantes[cle(p.x, p.y)] });
       delete ile.plantes[cle(p.x, p.y)];
+      noterRetrait(ile, cle(p.x, p.y));
     }
     p.x = nx; p.y = ny;
     return true;
@@ -3657,6 +3712,7 @@
         const maintenant = H.maintenant();
         ile.plantes = ile.plantes || {};
         ile.plantes[k] = { p: vue.plante, le: maintenant, c: ile.croquis ? 100 : repiquage ? 30 : 0, eau: 70, maj: maintenant };
+        noterPlantation(ile, ile.plantes[k]);
         if (repiquage) dessinerOutils();
         sauver(ile);
         H.bruit("plante");
@@ -3724,6 +3780,7 @@
           const pr = H.d.plante(pl.p);
           if (H.journal && pr) H.journal.noter("retirer:" + ile.id, "j’ai retiré ", H.leNom(pr), " de « " + ile.nom + " »");
           delete ile.plantes[k];
+          noterRetrait(ile, k);
         } else if (ile.cases && ile.cases[k] && ile.cases[k].t) {
           delete ile.cases[k].t;
           peindreFond();
