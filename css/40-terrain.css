@@ -686,16 +686,10 @@ a.carte-ile:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px;
 }
 
 /* --- les rencontres : un animal de passage dans la scène, sa carte, et la collection --- */
-.rencontre { position: absolute; z-index: 2; padding: 8px; margin: -8px; background: none; border: 0; cursor: pointer; animation: rencontre-pose 2.4s steps(2) infinite; }
+.rencontre { position: absolute; z-index: 2; padding: 8px; margin: -8px; background: none; border: 0; cursor: pointer; }
 .rencontre img, .carte-rencontre img, .case-rencontre img { image-rendering: pixelated; display: block; }
 .rencontre:focus-visible { outline: 2px dashed var(--menu-choix); }
-.rencontre.vole { animation: rencontre-vol 14s steps(84) infinite; }
-.rencontre.vole img { animation: rencontre-ailes 0.5s steps(2) infinite; }
 .rencontre.la-nuit { filter: brightness(0.7) saturate(0.85); }
-@keyframes rencontre-pose { 50% { transform: translateY(-2px); } }
-@keyframes rencontre-ailes { 50% { transform: scaleX(0.72); } }
-@keyframes rencontre-vol { 20% { transform: translate(46px, -30px); } 45% { transform: translate(84px, 12px); } 70% { transform: translate(20px, 34px); } 85% { transform: translate(-34px, 4px); } }
-@media (prefers-reduced-motion: reduce) { .rencontre, .rencontre img { animation: none !important; } }
 .portrait-rencontre { display: grid; place-items: center; padding: 22px; background: #9fb98a; overflow: hidden; }
 .portrait-rencontre img { max-width: 100%; height: auto; }
 .premiere-fois { color: #2f6b35; } :root[data-theme="nuit"] .premiere-fois { color: #9dff00; }
