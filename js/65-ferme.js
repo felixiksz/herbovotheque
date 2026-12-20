@@ -1429,6 +1429,44 @@
   }
   const casesBassin = () => elementsIso().filter((e) => e.sol === "bassin");
   // les cases au bord du bassin (à côté de l'eau, mais pas dans l'eau)
+  // --- l'animal de passage (77-rencontres.js) : la ferme le dessine dans son décor, avec ses pixels.
+  // Le lézard sur le mur au soleil d'une maison, la chouette et le guêpier perchés dans un arbre,
+  // l'écureuil au pied d'un pin, la rainette au bord du bassin, les autres près d'une plante.
+  function placerRencontre(b) {
+    const r = H.alea("place|" + b.id + "|" + new Date().toDateString()), ou = H.rencontres.ou(b);
+    // (là où on regarde : dans ce que montre l'écran, si possible)
+    const cam = scene.cam, voit = (x, y) => x - cam.x > 14 && x - cam.x < W - 14 && y - cam.y > 36 && y - cam.y < Ht - 30;
+    const vus = (l, ij) => { const v = l.filter((q) => voit(...iso(...ij(q)))); return v.length ? v : l; };
+    if (ou === "mur") {
+      // (la tarente, le soir : plutôt sur la maison, près des fenêtres allumées)
+      const tous = MAISONS.filter((m) => ["maison", "herbo", "labo", "poules"].includes(m.id) && !m.miroir);
+      const murs = vus(b.nuit && nuit ? tous.filter((m) => m.id === "maison") : tous, (m) => [m.i + m.w, m.j + m.d]);
+      if (murs.length) {
+        const m = murs[Math.floor(r() * murs.length)], u = 0.35 + r() * 0.3, lev = m.roues ? 5 : m.genre === "poulailler" ? 4 : 1;
+        // (le mur dessiné : B, le coin de devant ; A à gauche, C à droite ; celui de gauche est au soleil quand cote >= 0)
+        const [fx, fy] = iso(m.i + m.w, m.j + m.d), B = [fx + (m.d - m.w) * 8, fy - lev], A = [B[0] - m.d * 8, B[1] - m.d * 4], C = [B[0] + m.w * 8, B[1] - m.w * 4];
+        const [P, Q] = cote >= 0 ? [A, B] : [B, C];
+        return { mur: true, sx: P[0] + (Q[0] - P[0]) * u, sy: P[1] + (Q[1] - P[1]) * u, i: m.i + m.w + 0.02, j: m.j + m.d + 0.02, bas: 1, haut: m.h - 9,
+          pente: cote >= 0 ? 0.5 : -0.5, gx: Math.floor(Math.abs(Q[0] - P[0]) * 0.2) };
+      }
+    }
+    if (ou === "eau") { const bords = vus(bordsBassin(), (q) => q); if (bords.length) { const q = bords[Math.floor(r() * bords.length)]; return { i: q[0], j: q[1] }; } }
+    const arbres = vus(plantes.filter((q) => ["pin", "cedre", "araucaria"].includes(q.e)), (q) => [q.x, q.y]);
+    if ((ou === "arbre" || ou === "pied-arbre") && arbres.length) {
+      const q = arbres[Math.floor(r() * arbres.length)];
+      return ou === "arbre" ? { i: q.x, j: q.y + 0.02, perche: 12 + Math.floor(r() * 6) } : { i: q.x + 0.7, j: q.y + 0.7 };
+    }
+    const q = vus(plantes.filter((x) => !["pin", "cedre", "araucaria"].includes(x.e)), (x) => [x.x, x.y]), p = q[Math.floor(r() * q.length)] || { x: N / 2, y: N / 2 };
+    return { i: p.x + 0.5, j: p.y + 0.6 };
+  }
+  function objetsRencontre(objets, t) {
+    const v = H.rencontres && H.rencontres.ici();
+    scene.rencontreBoite = null;
+    if (!v || scene.amenager) return;
+    if (!v.ancre) v.ancre = placerRencontre(v.b);
+    const a = v.ancre;
+    objets.push({ prof: a.i + a.j + 0.01, x: a.i, y: a.j, rencontre: a, pose: H.rencontres.pose(v, t) });
+  }
   function bordsBassin() {
     const eau = new Set(casesBassin().map((e) => e.i + "," + e.j)), bords = [];
     for (const k of eau) {
@@ -1892,6 +1930,7 @@
     if (scene.rentree) objets.push({ prof: scene.rentree.meme.x + scene.rentree.meme.y, meme: scene.rentree.meme });
     objetsVisiteur(objets);
     objetsBassin(objets);
+    objetsRencontre(objets, t);
     if (scene.mesiVa && scene.mesiVa.pos) objets.push({ prof: scene.mesiVa.pos[0] + scene.mesiVa.pos[1] + 0.03, mesiVa: scene.mesiVa });
     for (const p of plantes) objets.push({ prof: p.x + p.y, p });
     for (const m of MAISONS) objets.push({ prof: m.i + m.w + m.j + m.d, m });
@@ -1979,6 +2018,12 @@
       else if (o.poule) { const [x, y] = iso(o.poule.x, o.poule.y); dessinPoule(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, o.poule, Math.floor(t / (o.poule.picore ? 260 : 170) + o.poule.robe) % 2); }
       else if (o.jonc) { const [x, y] = iso(o.jonc[0], o.jonc[1]); joncs(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, Math.round(o.jonc[0] * 7 + o.jonc[1] * 13), t); }
       else if (o.grenouille) { const g = o.grenouille, [x, y] = iso(g.x, g.y); dessinGrille(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy - Math.round(g.haut || 0), g.saut ? GRENOUILLE_SAUT : GRENOUILLE, g.gauche); }
+      else if (o.rencontre) {
+        const r = o.rencontre, [x, y] = r.mur ? [r.sx, r.sy] : iso(r.i, r.j), g = o.pose.g, L = g[0].length, Hg = g.length;
+        const x0 = Math.round(x) - cx - Math.floor(L / 2) + Math.round(o.pose.x || 0), y0 = Math.round(y) + (r.mur ? 0 : 4) - cy - Hg + Math.round(o.pose.y || 0) - (r.perche || 0);
+        g.forEach((l, j) => [...l].forEach((ch, i) => { const col = H.rencontres.PAL[ch]; if (col) pixel(ctx, x0 + (o.pose.mir ? L - 1 - i : i), y0 + (o.pose.inverse ? Hg - 1 - j : j), couleurNuit(col)); }));
+        scene.rencontreBoite = [x0, y0, L, Hg];
+      }
       else if (o.herisson) {
         const h = o.herisson, [x, y] = iso(o.x, o.y);
         const g = h.etape === "boit" ? (Math.floor(t / 420) % 2 ? HERISSON_BOIT : HERISSON) : temps % 2 ? HERISSON_PAS : HERISSON;
@@ -2298,6 +2343,9 @@
       toile.addEventListener("click", (e) => {
         if (scene.amenager) return;
         const p = pos(e);
+        // toucher l'animal de passage : il entre dans la collection
+        const rb = scene.rencontreBoite, rv = H.rencontres && H.rencontres.ici();
+        if (rv && rb && p.x >= rb[0] - 4 && p.x <= rb[0] + rb[2] + 4 && p.y >= rb[1] - 4 && p.y <= rb[1] + rb[3] + 4) { H.rencontres.rencontrer(rv.b, rv.lieu); return; }
         // toucher Lóló : il parle (astuces, plantes du moment)
         if (scene.lolo.ecran && Math.abs(p.x - scene.lolo.ecran[0]) < 12 && p.y > scene.lolo.ecran[1] - 19 && p.y < scene.lolo.ecran[1] + 2) {
           if (!H.$(".dialogue")) H.lolo.parler(null);
