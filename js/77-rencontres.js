@@ -4,7 +4,7 @@
 (function () {
   const H = window.H;
   const PAL = {
-    l: "#8f9b3a", k: "#23214a", w: "#f3f0dc", y: "#f6dc3a", Y: "#ffe9b8", o: "#ee8a3a", r: "#d8342c", n: "#9a6a3c", N: "#5a3a26", c: "#c98a4e",
+    l: "#8f9b3a", t: "#d6c4a0", h: "#e4d6b4", z: "#8a6a4a", f: "#cbb690", k: "#23214a", w: "#f3f0dc", y: "#f6dc3a", Y: "#ffe9b8", o: "#ee8a3a", r: "#d8342c", n: "#9a6a3c", N: "#5a3a26", c: "#c98a4e",
     b: "#3d5ee8", B: "#7fb6e8", g: "#4aa63e", G: "#2f6b35", v: "#a8d070", m: "#8a98cc", M: "#5f6aa8", p: "#f4a3b8",
   };
   // mois : ceux où on le voit vraiment ici ; nuit : après le coucher du soleil ; vol : il volette
@@ -47,7 +47,7 @@
       d: ["....kkkk.......", "...kkkkkk......", "kkkkwwwkkk.....", "..kwwwwwkllk...", "..kkwwwkllllk..", "..kykkkyllmmk..", "..kyykyylmmmmk.", "...kyykyymmmmkk", "....kykyymmkkkk", ".....kkkkkk....", "......k.k......", "......k.k......"] },
     { id: "tarente", nom: "Tarente de Maurétanie", latin: "Tarentola mauritanica", mois: [3, 4, 5, 6, 7, 8, 9, 10], nuit: true, quand: "du printemps à l’automne, le soir",
       fait: "Le gecko des murs du Midi. Le soir, elle guette les papillons de nuit près des lampes ; les lamelles sous ses doigts la tiennent même au plafond.",
-      d: ["...k.....k....", "..knk...knk...", "...knkkkknkkk.", "kccnNnNnNnnnok", "...knkkkknkkk.", "..knk...knk...", "...k.....k...."] },
+      d: ["......hhh......", ".....hhhhh.....", "..f..khhhk.....", ".fff.hhhhh.....", "..f...hhh......", "..t..ttttttt...", "...tttzzzt..tf.", ".....ttttt..fff", ".....tzzzt...f.", ".....ttttt.....", "...tttztztt....", "..t...tzt..t...", "..f...tzt...t..", ".fff...tt...f..", "..f....zz..fff.", "........tt..f..", ".........z.....", ".........t.....", "........z......", "......zt......."] },
     { id: "genette", nom: "Genette commune", latin: "Genetta genetta", mois: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nuit: true, quand: "toute l’année, la nuit",
       fait: "Tachetée, avec une longue queue annelée, elle grimpe aux arbres aussi bien qu’elle marche. Elle ne sort que la nuit, et presque personne ne la voit.",
       d: ["..................................", ".........................k...k....", "........................kYk.kYk...", ".............kkkkkkkkk..kNYkYNk...", "..........kkkNNNNNNNNNkkYYYYYYk...", "....kkkkkkYYNYYNYYNYYNNYYYYkYYkk..", "kkkkYYNNYYNYYNYYNYYNYYNYYYYYYYYYk.", "NYNNYYNNYYNNYYNYYNYYNYYYYYwYwwYk..", "NYNNkkkkkkYwwwwwwwwwwwwwYkkkkkk...", "kkkk......kkNkNkkkkkkNkNk.........", "............kNNk....kNkkNk........", ".............kk......k..k.........", ".................................."] },
@@ -100,7 +100,7 @@
     // la rainette gonfle son sac vocal, sous la gorge, quand elle chante
     rainette: { pose: [".kg..", "ggggv", "wgggG", "g..gG", "....."], gorge: [".kg..", "ggggv", "YYggG", "YY.gG", "....."], gonfle: [".kg..", "ggggv", "YYggG", "YYYgG", ".YY.."], bond: [".....", ".kg..", "ggggv", "...GG", "....."] },
     // la tarente sur un mur, vue de face, tête à droite, les pattes bien écartées
-    tarente: { a: ["...Y..Y.", "nYYNYYNY", "...Y..Y."], b: ["..Y..Y..", "nYYNYYNY", "....Y..Y"] },
+    tarente: { a: ["..f..f.", ".ttzthh", "t..f.f."], d: [".....h", "..f.h.", "...t..", "f.z.f.", ".t....", "t.f..."] },
     // l'écureuil assis ; et ses bonds : ramassé (les pattes arrière devant les pattes avant), étiré en l'air, retombé sur l'avant
     ecureuil: { assis: [".k...oo.", "koo.oco.", ".woo.oo.", ".wooooo.", "..kook.."], queue: [".k....oo", "koo..oco", ".woo.oo.", ".wooooo.", "..kook.."],
       ramasse: ["......oo", "......oc", ".k.oooo.", "koooooo.", ".w.kk..."], etire: ["........", ".......o", ".k....oc", "koooooo.", "kw....k."], arrive: ["........", "......oc", "....ooo.", ".kooo.k.", "kwk....."] },
@@ -202,15 +202,6 @@
       const f = u < 0.25 ? "ramasse" : u < 0.7 ? "etire" : "arrive";
       return { f, x: e.x0 + Math.round(u * 4) * e.dir, y: f === "etire" ? -1 : 0, mir: e.dir > 0 };
     },
-    // le lézard ocellé, au sol : il se chauffe, hoche la tête et détale d'un trait
-    lezard(e, t) {
-      if (!e.m) Object.assign(e, { m: "pose", de: t, dur: 3, x: 0, dir: 1 });
-      let f = "a"; const s = t - e.de;
-      if (e.m === "pose") { if (s > e.dur) { e.m = R() < 0.45 ? "hoche" : "court"; e.de = t; e.dx = (3 + Math.floor(R() * 4)) * e.dir; if (Math.abs(e.x + e.dx) > 8) { e.dir *= -1; e.dx = -e.dx; } e.x0 = e.x; } }
-      else if (e.m === "hoche") { const n = Math.floor(s / 0.22); f = n % 2 ? "c" : "a"; if (n >= 4) Object.assign(e, { m: "pose", de: t, dur: 1.5 + R() * 3 }); }
-      else { const u = Math.min(1, s / 0.4); e.x = e.x0 + Math.round(e.dx * u); f = Math.floor(t * 16) % 2 ? "a" : "b"; if (u >= 1) Object.assign(e, { m: "pose", de: t, dur: 2.5 + R() * 4 }); }
-      return { f, x: e.x, y: 0, mir: e.dir < 0 };
-    },
     // la genette : elle trotte (environ deux longueurs par seconde, les pas au rythme de la vitesse),
     // s'arrête pour flairer, repart, s'arrête pour écouter
     genette(e, t, dt) {
@@ -227,26 +218,93 @@
       return { g: genette(o), x: Math.floor(e.x), y: 0, mir: e.dir < 0 };
     },
   };
-  // la tarente : immobile longtemps sur le mur, à l'horizontale ou tête en bas (rarement tête en
-  // haut), puis elle file d'un coup sur quelques centimètres, et se fige de nouveau
+  // la tarente : figée longtemps, puis une course courte. D'une course à l'autre, elle ne change de
+  // direction que de quelques degrés, et en courant elle dérive à peine ; devant une fenêtre ou le
+  // bord du mur, elle tourne peu à peu (au besoin sur place, avant de repartir). Son dessin suit sa
+  // direction : huit orientations, tirées de deux dessins (de profil et en diagonale).
   const tourne = (g) => g[0].split("").map((_, i) => g.map((l) => l[i]).reverse().join(""));
+  const tourneG = (g) => g[0].split("").map((_, i) => g.map((l) => l[l.length - 1 - i]).join(""));
+  const miroirH = (g) => g.map((l) => l.split("").reverse().join(""));
+  const miroirV = (g) => g.slice().reverse();
+  const antiT = (g) => g[0].split("").map((_, i) => g.map((_, j) => g[g.length - 1 - j][g[0].length - 1 - i]).join(""));
+  const ORIENTE = {};
+  // k, à l'écran, dans le sens des aiguilles d'une montre : 0 vers la droite, 2 vers le bas, 4 vers
+  // la gauche, 6 vers le haut ; f "b" : l'autre foulée (les pattes échangées, la queue qui ondule)
+  function oriente(id, f, k) {
+    const cle = id + f + k;
+    if (ORIENTE[cle]) return ORIENTE[cle];
+    const E = f === "b" ? miroirV(PETITS[id].a) : PETITS[id].a, D = f === "b" ? antiT(PETITS[id].d) : PETITS[id].d;
+    return (ORIENTE[cle] = [E, miroirV(D), tourne(E), miroirH(miroirV(D)), miroirH(E), miroirH(D), tourneG(E), D][k]);
+  }
+  // le mur vu par la tarente : ses bords et ses fenêtres, d'après la place que prend son corps dans
+  // la direction ang (couchée, elle est longue ; tête en haut, elle est étroite ; le bout de la
+  // queue peut passer sur le cadre)
+  function libre(a, u, h, ang) {
+    const hx = 0.8 + 2 * Math.abs(Math.cos(ang || 0)), hy = 0.8 + 2 * Math.abs(Math.sin(ang || 0));
+    if (u - hx < a.umin || u + hx > a.umax || h - hy < a.bas || h + hy > a.haut) return false;
+    return !(a.evite || []).some(([u0, u1, h0, h1]) => Math.abs(u - (u0 + u1) / 2) < (u1 - u0) / 2 + hx && Math.abs(h - (h0 + h1) / 2) < (h1 - h0) / 2 + hy);
+  }
   GESTES.tarente = function (e, t, dt, a) {
-    const bas = a.bas || 1, haut = Math.max(bas, a.haut || 4), gx = a.gx || 4;
-    if (!e.m) Object.assign(e, { m: "fige", de: t, dur: 2 + R() * 4, x: 0, h: bas + Math.floor(R() * (haut - bas + 1)), o: R() < 0.6 ? "h" : "b", dir: R() < 0.5 ? -1 : 1, f: "a" });
-    if (e.m === "fige") {
-      if (t - e.de > e.dur) {
-        if (R() < 0.35) e.o = e.o === "h" ? "b" : "h";
-        if (e.o === "b" && e.h <= bas) e.o = "h";
-        if (e.o === "h" && Math.abs(e.x + e.dir * 3) > gx) e.dir = -e.dir;
-        Object.assign(e, { m: "file", de: t, n: 3 + Math.floor(R() * 4), pas: 0 });
-      }
-    } else {
-      const n = Math.floor((t - e.de) / 0.05);
-      if (n > e.pas) { e.pas = n; e.f = e.f === "a" ? "b" : "a"; if (e.o === "h") e.x = Math.max(-gx, Math.min(gx, e.x + e.dir)); else e.h = Math.max(bas, e.h - 1); }
-      if (e.pas >= e.n || (e.o === "b" && e.h <= bas)) Object.assign(e, { m: "fige", de: t, dur: 3 + R() * 7, f: "a" });
+    a = Object.assign({ umin: -6, umax: 6, bas: 4, haut: 10 }, a);
+    const ok = (u, h, ang) => libre(a, u, h, ang), devant = (ang, d) => ok(e.u + Math.cos(ang) * d, e.h + Math.sin(ang) * d, ang);
+    // (le côté où tourner pour trouver le passage le plus vite)
+    const cote = () => { for (let k = 1; k <= 6; k++) { if (devant(e.a + k * 0.2, 2.5)) return 1; if (devant(e.a - k * 0.2, 2.5)) return -1; } return 0; };
+    const filer = (suite) => Object.assign(e, { m: "file", de: t, dur: 0.3 + R() * 0.6, w: (R() - 0.5) * 0.5, fait: 0, suite, sens: 0 });
+    if (!e.m) {
+      // (une place libre ; s'il n'y en a pas, elle reste immobile, sans tourner sur place)
+      let u = 0, h = (a.bas + a.haut) / 2, ang = Math.PI / 2, coince = true;
+      // (de préférence là où elle a la place de tourner)
+      for (let n = 0; n < 300; n++) { const u2 = a.umin + R() * (a.umax - a.umin), h2 = a.bas + R() * (a.haut - a.bas), a2 = R() * Math.PI * 2; if (ok(u2, h2, a2) && (n > 200 || (ok(u2, h2, 0) && ok(u2, h2, Math.PI / 2)))) { u = u2; h = h2; ang = a2; coince = false; break; } }
+      Object.assign(e, { m: "fige", de: t, dur: 1 + R() * 3, u, h, a: ang, f: "a", fait: 0, coince });
     }
-    const g = PETITS.tarente[e.f];
-    return { g: e.o === "b" ? tourne(g) : g, x: e.x, y: -e.h + Math.round(e.x * (a.pente || 0)), mir: e.o === "h" && e.dir < 0 };
+    if (e.m === "fige" && t - e.de > e.dur && !e.coince) {
+      const na = e.a + (R() - 0.5) * 0.35; // (une dizaine de degrés au plus)
+      if (ok(e.u, e.h, na)) e.a = na;
+      // (si rien n'est libre à moins de 70° de sa direction, elle reste où elle est)
+      if (devant(e.a, 2.5)) filer(R() < 0.35 ? 1 + Math.floor(R() * 2) : 0);
+      else { const s = cote(); Object.assign(e, s ? { m: "pivote", de: t, sens: s, tourne: 0 } : { de: t, dur: 6 + R() * 8 }); }
+    }
+    if (e.m === "pivote") {
+      // (elle tourne sur place sans que son corps passe sur la fenêtre ; si elle n'a pas la place,
+      // elle reste immobile un long moment)
+      const na = e.a + e.sens * 1.6 * dt;
+      e.tourne += 1.6 * dt;
+      if (!ok(e.u, e.h, na) || e.tourne > 1.25) Object.assign(e, { m: "fige", de: t, dur: 6 + R() * 8 });
+      else { e.a = na; if (devant(e.a, 2.5)) filer(0); }
+    } else if (e.m === "file") {
+      if (!devant(e.a, 3)) { if (!e.sens) e.sens = cote() || 1; const na = e.a + e.sens * 3 * dt; if (ok(e.u, e.h, na)) e.a = na; } else { e.sens = 0; const na = e.a + e.w * dt; if (ok(e.u, e.h, na)) e.a = na; }
+      const d = 18 * dt, nu = e.u + Math.cos(e.a) * d, nh = e.h + Math.sin(e.a) * d;
+      if (ok(nu, nh, e.a)) { e.u = nu; e.h = nh; e.fait += d; } else e.de = -99;
+      e.f = Math.floor(e.fait) % 2 ? "b" : "a";
+      if (t - e.de > e.dur) { if (e.suite-- > 0) Object.assign(e, { m: "pause", de: t, dur: 0.2 + R() * 0.5 }); else Object.assign(e, { m: "fige", de: t, dur: 3 + R() * 8, f: "a" }); }
+    } else if (e.m === "pause" && t - e.de > e.dur) { const na = e.a + (R() - 0.5) * 0.3; if (ok(e.u, e.h, na)) e.a = na; filer(e.suite); }
+    // (e.a compte vers le haut du mur ; à l'écran, le haut est en bas des y)
+    const k = ((Math.round(-e.a / (Math.PI / 4)) % 8) + 8) % 8;
+    return { g: oriente("tarente", e.f, k), x: Math.round(e.u), y: -Math.round(e.h) + Math.round(e.u * (a.pente || 0)), centre: true };
+  };
+  // le lézard ocellé, au sol : il se chauffe longtemps, hoche la tête, puis détale ; comme la
+  // tarente, il ne change de direction que de quelques degrés, et tourne peu à peu pour rester près
+  // de sa place (vu de la ferme, ses pas vers le fond paraissent plus courts)
+  GESTES.lezard = function (e, t, dt) {
+    if (!e.m) Object.assign(e, { m: "pose", de: t, dur: 2 + R() * 3, u: 0, h: 0, a: R() * Math.PI * 2, fait: 0 });
+    let f = "a";
+    const s = t - e.de, ok = (u, h) => (u / 10) ** 2 + (h / 7) ** 2 < 1, devant = (d) => ok(e.u + Math.cos(e.a) * d, e.h + Math.sin(e.a) * d);
+    const versLeMilieu = () => (Math.sin(Math.atan2(-e.h, -e.u) - e.a) > 0 ? 1 : -1);
+    const courir = (suite) => Object.assign(e, { m: "court", de: t, dur: 0.3 + R() * 0.5, w: (R() - 0.5) * 0.5, fait: 0, suite });
+    if (e.m === "pose") {
+      if (s > e.dur) {
+        if (R() < 0.4) Object.assign(e, { m: "hoche", de: t });
+        else { e.a += (R() - 0.5) * 0.4; if (devant(5)) courir(R() < 0.35 ? 1 : 0); else Object.assign(e, { m: "pivote", de: t, sens: versLeMilieu() }); }
+      }
+    } else if (e.m === "hoche") { const n = Math.floor(s / 0.22); f = n % 2 ? "c" : "a"; if (n >= 4) Object.assign(e, { m: "pose", de: t, dur: 1.5 + R() * 3 }); }
+    else if (e.m === "pivote") { e.a += e.sens * 1.4 * dt; if (devant(5) || s > 5) courir(0); }
+    else if (e.m === "court") {
+      e.a += (devant(4) ? e.w : versLeMilieu() * 3) * dt;
+      const d = 24 * dt; e.u += Math.cos(e.a) * d; e.h += Math.sin(e.a) * d; e.fait += d;
+      f = Math.floor(e.fait) % 2 ? "a" : "b";
+      if (s > e.dur) { if (e.suite-- > 0) { e.a += (R() - 0.5) * 0.3; Object.assign(e, { de: t, dur: 0.2 + R() * 0.4 }); } else Object.assign(e, { m: "pose", de: t, dur: 3 + R() * 6 }); }
+    }
+    return { f, x: Math.round(e.u), y: -Math.round(e.h * 0.5), mir: Math.cos(e.a) < 0 };
   };
   const COMMENT = { mesange: "saut", rougegorge: "saut", huppe: "huppe", guepier: "guepier", "petit-duc": "duc", citron: "papillon", flambe: "papillon", "paon-de-nuit": "papillon", "moro-sphinx": "sphinx", rainette: "rainette", ecureuil: "ecureuil", "lezard-ocelle": "lezard", genette: "genette", tarente: "tarente" };
   // où il se tient sur la ferme : sur un mur au soleil, perché dans un arbre, au pied d'un pin, au bord du bassin, ou par terre
@@ -281,6 +339,7 @@
   }
   function dansLeJardin(b, scene, lieu, ile) {
     partir();
+    if (OU[b.id] === "mur") return; // (pas de murs dans les jardins)
     // (un pixel = 6 cm, d'après l'échelle du jardin et le zoom, arrondi au pixel de l'écran)
     const dpr = devicePixelRatio || 1, px = (32 * (H.local.zoomTerrain || (innerWidth < 640 ? 0.75 : 1)) / (ile.caseM || 0.5)) * 0.06;
     const k = Math.max(1, Math.round(px * dpr)) / dpr, r = H.alea("place|" + jourDe(H.maintenant()));
@@ -347,5 +406,5 @@
         })));
     },
   };
-  H.rencontres = { BETES, PAL, parId, quiPasse, surLaFerme, dansLeJardin, pose, rencontrer, ici: () => ici, ou: (b) => OU[b.id] || "sol" };
+  H.rencontres = { BETES, PAL, parId, quiPasse, surLaFerme, dansLeJardin, pose, rencontrer, libre, ici: () => ici, ou: (b) => OU[b.id] || "sol" };
 })();

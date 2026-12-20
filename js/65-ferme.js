@@ -1441,13 +1441,25 @@
       // (la tarente, le soir : plutôt sur la maison, près des fenêtres allumées)
       const tous = MAISONS.filter((m) => ["maison", "herbo", "labo", "poules"].includes(m.id) && !m.miroir);
       const murs = vus(b.nuit && nuit ? tous.filter((m) => m.id === "maison") : tous, (m) => [m.i + m.w, m.j + m.d]);
-      if (murs.length) {
-        const m = murs[Math.floor(r() * murs.length)], u = 0.35 + r() * 0.3, lev = m.roues ? 5 : m.genre === "poulailler" ? 4 : 1;
-        // (le mur dessiné : B, le coin de devant ; A à gauche, C à droite ; celui de gauche est au soleil quand cote >= 0)
+      // chaque façade (au soleil ou à l'ombre : la tarente aime les deux), avec ses fenêtres là où
+      // dessinMaison les place, et sa plus longue bande de mur libre entre elles
+      const faces = [];
+      for (const m of murs) {
+        const lev = m.roues ? 5 : m.genre === "poulailler" ? 4 : 1;
+        // (B, le coin de devant ; A à gauche, C à droite ; celle de gauche est au soleil quand cote >= 0)
         const [fx, fy] = iso(m.i + m.w, m.j + m.d), B = [fx + (m.d - m.w) * 8, fy - lev], A = [B[0] - m.d * 8, B[1] - m.d * 4], C = [B[0] + m.w * 8, B[1] - m.w * 4];
-        const [P, Q] = cote >= 0 ? [A, B] : [B, C];
-        return { mur: true, sx: P[0] + (Q[0] - P[0]) * u, sy: P[1] + (Q[1] - P[1]) * u, i: m.i + m.w + 0.02, j: m.j + m.d + 0.02, bas: 1, haut: m.h - 9,
-          pente: cote >= 0 ? 0.5 : -0.5, gx: Math.floor(Math.abs(Q[0] - P[0]) * 0.2) };
+        for (const gauche of [true, false]) {
+          const [P, Q] = gauche ? [A, B] : [B, C], dx = Q[0] - P[0], fen = (gauche ? [0.3].concat(m.d > 1 ? [0.72] : []) : [0.65]).map((f) => f * dx);
+          // (la place libre : là où elle a la place de tourner, tête en haut comme couchée)
+          const libres = [], mur = (x) => ({ umin: 0.5 - x, umax: dx - 0.5 - x, bas: 0.5, haut: m.h - 0.5, evite: fen.map((c) => [c - x - 3, c - x + 1, m.h - 8, m.h - 4]) });
+          for (let x = 2; x < dx - 1; x++) if ([3, 5, 7, 9, 11].some((h) => H.rencontres.libre(mur(x), 0, h, 0) && H.rencontres.libre(mur(x), 0, h, Math.PI / 2))) libres.push(x);
+          faces.push({ m, P, Q, dx, fen, gauche, libres, mur, n: libres.length });
+        }
+      }
+      const bonnes = faces.filter((f) => f.n >= 6), f = bonnes.length ? bonnes[Math.floor(r() * bonnes.length)] : faces.sort((x, y) => y.n - x.n)[0];
+      if (f && f.n) {
+        const { m, P, Q, dx } = f, x = f.libres[Math.floor(r() * f.n)], u = x / dx;
+        return Object.assign(f.mur(x), { mur: true, sx: P[0] + x, sy: P[1] + (Q[1] - P[1]) * u, i: m.i + m.w + 0.02, j: m.j + m.d + 0.02, pente: f.gauche ? 0.5 : -0.5 });
       }
     }
     if (ou === "eau") { const bords = vus(bordsBassin(), (q) => q); if (bords.length) { const q = bords[Math.floor(r() * bords.length)]; return { i: q[0], j: q[1] }; } }
@@ -2020,7 +2032,7 @@
       else if (o.grenouille) { const g = o.grenouille, [x, y] = iso(g.x, g.y); dessinGrille(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy - Math.round(g.haut || 0), g.saut ? GRENOUILLE_SAUT : GRENOUILLE, g.gauche); }
       else if (o.rencontre) {
         const r = o.rencontre, [x, y] = r.mur ? [r.sx, r.sy] : iso(r.i, r.j), g = o.pose.g, L = g[0].length, Hg = g.length;
-        const x0 = Math.round(x) - cx - Math.floor(L / 2) + Math.round(o.pose.x || 0), y0 = Math.round(y) + (r.mur ? 0 : 4) - cy - Hg + Math.round(o.pose.y || 0) - (r.perche || 0);
+        const x0 = Math.round(x) - cx - Math.floor(L / 2) + Math.round(o.pose.x || 0), y0 = Math.round(y) + (r.mur ? 0 : 4) - cy - (o.pose.centre ? Math.floor(Hg / 2) : Hg) + Math.round(o.pose.y || 0) - (r.perche || 0);
         g.forEach((l, j) => [...l].forEach((ch, i) => { const col = H.rencontres.PAL[ch]; if (col) pixel(ctx, x0 + (o.pose.mir ? L - 1 - i : i), y0 + (o.pose.inverse ? Hg - 1 - j : j), couleurNuit(col)); }));
         scene.rencontreBoite = [x0, y0, L, Hg];
       }
