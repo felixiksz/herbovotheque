@@ -346,7 +346,7 @@
     return [
       { lieu: "ferme", lignes: [
         { t: "Hiii ! Suis-moi, je te montre tout. Ici, c’est la ferme. Clique sur une maison pour y entrer, ou n’importe où pour y marcher." },
-        { montrer: "css:.aujourdhui", t: "« Aujourd’hui » : ce qui t’attend, en trois lignes au plus. Un clic, et tu y es. Si rien ne presse, c’est écrit aussi !" },
+        ...(H.aujourdhui && H.aujourdhui.lignes().length && !H.ciel.nuitCalme() ? [{ montrer: "css:.aujourdhui", t: "« Aujourd’hui » : ce qui t’attend, en trois lignes au plus. Un clic, et tu y es. Quand rien ne presse, il disparaît." }] : []),
         innerWidth <= 640
           ? { montrer: "css:.barre-pouce", t: "En bas, sous ton pouce : la ferme, les jardins, les cartes, l’herbothèque. Et « Plus » pour tout le reste, avec la note rapide et les réglages." }
           : { montrer: "css:.icones-scene", t: "En haut à droite : la pelle pour aménager la ferme, la pousse pour aller aux jardins, le rouage pour les réglages." },

@@ -629,7 +629,6 @@ a.carte-ile:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px;
 .aujourdhui-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 8px; color: inherit; text-decoration: none; border-top: 1px solid rgba(243, 240, 220, 0.18); }
 .aujourdhui-ligne small { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; color: #a8d8ec; }
 .aujourdhui-ligne:hover, .aujourdhui-ligne:focus-visible { background: #2c2f6e; color: var(--menu-choix); outline: none; }
-.aujourdhui-rien { margin: 0; padding: 4px 8px 8px; }
 
 /* ce qu'on sait d'une plante, dans sa case au jardin : trois carrés qui se remplissent */
 .points-savoir { display: inline-flex; gap: 3px; margin-right: 8px; }

@@ -1,6 +1,6 @@
 // « Aujourd'hui », sur la ferme : trois lignes au plus, les choses qui attendent vraiment (une
 // lettre, des cartes à revoir, une récolte, le labo, la serre). Un clic, et on y est. On peut
-// replier la liste (sur cet appareil) ; quand rien n'attend, elle le dit et ne réclame rien.
+// replier la liste (sur cet appareil) ; quand rien n'attend, la boîte n'est pas là du tout.
 (function () {
   const H = window.H;
   const pl = (n, un, plusieurs) => n + " " + (n > 1 ? plusieurs : un);
@@ -24,15 +24,16 @@
     const boite = H.el("div.aujourdhui");
     const remplir = () => {
       // (la nuit, on ne fait plus que dormir ou se balader : rien à proposer)
-      boite.hidden = !H.jeu || H.ciel.nuitCalme();
-      if (boite.hidden) return;
-      const l = lignes(), repliee = !!H.local.aujourdhuiReplie;
+      // (et quand rien ne presse, la boîte n'est pas là du tout)
+      const l = H.jeu && !H.ciel.nuitCalme() ? lignes() : [];
+      boite.hidden = !l.length;
+      if (boite.hidden) return boite.replaceChildren();
+      const repliee = !!H.local.aujourdhuiReplie;
       const tete = H.el("button.aujourdhui-tete", { type: "button", "aria-expanded": String(!repliee), title: repliee ? "Déplier" : "Replier",
         onclick: () => { H.d.majLocal((x) => (x.aujourdhuiReplie = !repliee)); setTimeout(remplir, 0); } },
-        "Aujourd’hui", H.el("span.aujourdhui-signe", { "aria-hidden": "true" }, repliee ? (l.length ? String(l.length) : "+") : "–"));
-      boite.replaceChildren(...[tete].concat(repliee ? [] : l.length
-        ? l.map((x) => H.el("a.aujourdhui-ligne", { href: "#" + x.lien }, H.el("span", null, x.texte), x.aide ? H.el("small", null, x.aide) : null))
-        : [H.el("p.aujourdhui-rien", null, "Rien ne presse. Profite du jardin !")]));
+        "Aujourd’hui", H.el("span.aujourdhui-signe", { "aria-hidden": "true" }, repliee ? String(l.length) : "–"));
+      boite.replaceChildren(...[tete].concat(repliee ? [] :
+        l.map((x) => H.el("a.aujourdhui-ligne", { href: "#" + x.lien }, H.el("span", null, x.texte), x.aide ? H.el("small", null, x.aide) : null))));
     };
     remplir();
     H.sur("donnees", () => boite.isConnected && remplir());
