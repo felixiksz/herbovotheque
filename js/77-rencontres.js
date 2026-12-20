@@ -4,7 +4,7 @@
 (function () {
   const H = window.H;
   const PAL = {
-    k: "#23214a", w: "#f3f0dc", y: "#f6dc3a", Y: "#ffe9b8", o: "#ee8a3a", r: "#d8342c", n: "#9a6a3c", N: "#5a3a26", c: "#c98a4e",
+    l: "#8f9b3a", k: "#23214a", w: "#f3f0dc", y: "#f6dc3a", Y: "#ffe9b8", o: "#ee8a3a", r: "#d8342c", n: "#9a6a3c", N: "#5a3a26", c: "#c98a4e",
     b: "#3d5ee8", B: "#7fb6e8", g: "#4aa63e", G: "#2f6b35", v: "#a8d070", m: "#8a98cc", M: "#5f6aa8", p: "#f4a3b8",
   };
   // mois : ceux où on le voit vraiment ici ; nuit : après le coucher du soleil ; vol : il volette
@@ -45,10 +45,10 @@
       fait: "Il enterre des graines pour l’hiver et en oublie une partie : des pins poussent de ses oublis.",
       geste: "ecureuil", f: { assis: ["...k.k.......kkk..", "..kokk......koook.", "..kooook...koookok", ".kokoooook.kooookk", "kkoooooook.koooook", ".kwwooook..kooocok", "..kkwoook.koooocok", "...kwooookkooocck.", "..koowoooookoocck.", "..kkowwooooookck..", "....kwwoooooook...", "....kkwwoooook....", "...koookkooook....", "...kkkkkkkkkk....."], queue: [".............kkk..", "...k.k......koook.", "..kokk.....koookok", "..kooook..kooooookk", ".kokoooook.koooook.", "kkoooooook.koooook", ".kwwooook..kooocok", "..kkwoook.koooocok", "...kwooookkooocck.", "..koowoooookoocck.", "..kkowwooooookck..", "....kwwoooooook...", "...koookkooook....", "...kkkkkkkkkk....."], bond: ["..................kkk.....", "................kkocokk...", "..k.k..........koocooookk.", ".kokok........koocoooocook", "koooookkkkkkkkkocoooocoook", "kokoooooooooooocoooocooook", "ooooooooooooooooooocoooock", "kwooooooooooooookkkkkkkkk.", ".kkkowwwwwwwwwook.........", "..kokkkkkkkkkokkok........", "...kook......kook.........", "....kk........kk..........", ".........................."] },
       d: ["...k.k.......kkk..", "..kokk......koook.", "..kooook...koookok", ".kokoooook.kooookk", "kkoooooook.koooook", ".kwwooook..kooocok", "..kkwoook.koooocok", "...kwooookkooocck.", "..koowoooookoocck.", "..kkowwooooookck..", "....kwwoooooook...", "....kkwwoooook....", "...koookkooook....", "...kkkkkkkkkk....."] },
-    { id: "tichodrome", nom: "Tichodrome échelette", latin: "Tichodroma muraria", mois: [11, 12, 1, 2, 3], vol: true, quand: "en hiver, sur les falaises, le jour",
-      fait: "Il niche en haute montagne et descend l’hiver sur les falaises, parfois jusqu’aux calanques. Le voir est une vraie chance.",
-      geste: "grimpe", f: { pose: ["....kkk.....", "...kmmmk....", "kk.kmkmmk...", ".kkkmmmmk...", "...kkkmmmk..", "...kkkmmMk..", "...kkkmMrMk.", "....kkmMrMk.", "....kkMMrMk.", "....kkmMMMk.", ".....kmMMk..", "..kk.kMMk...", "....kkkMk...", ".......kk..."], ailes: ["....kkk...........", "...kmmmk......kk..", "kk.kmkmmk...kkrrk.", ".kkkmmmmk.kkrrwrk.", "...kkkmmmkkrrrrMk.", "...kkkmmMrrrrMMk..", "...kkkmMrrrrMwk...", "....kkmMrrrMMk....", "....kkMMrMMkk.....", "....kkmMMMk.......", ".....kmMMk........", "..kk.kMMk.........", "....kkkMk.........", ".......kk........."] },
-      d: ["....kkk...........", "...kmmmk......kk..", "kk.kmkmmk...kkrrk.", ".kkkmmmmk.kkrrwrk.", "...kkkmmmkkrrrrMk.", "...kkkmmMrrrrMMk..", "...kkkmMrrrrMwk...", "....kkmMrrrMMk....", "....kkMMrMMkk.....", "....kkmMMMk.......", ".....kmMMk........", "..kk.kMMk.........", "....kkkMk.........", ".......kk........."] },
+    { id: "mesange", nom: "Mésange charbonnière", latin: "Parus major", mois: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], quand: "toute l’année, le jour",
+      fait: "La plus grande de nos mésanges. Sa cravate noire est plus large chez le mâle. Dès janvier, son chant le plus connu sonne comme une pompe à vélo.",
+      geste: "sautille", f: { pose: ["....kkkk.......", "...kkkkkk......", "kkkkwwwkkk.....", "..kwwwwwkllk...", "..kkwwwkllllk..", "..kykkkyllmmk..", "..kyykyylmmmmk.", "...kyykyymmmmkk", "....kykyymmkkkk", ".....kkkkkk....", "......k.k......", "......k.k......"], saut: ["....kkkk.......", "...kkkkkk......", "kkkkwwwkkk.....", "..kwwwwwkllk...", "..kkwwwkllllk..", "..kykkkyllmmk..", "..kyykyylmmmmk.", "...kyykyymmmmkk", "....kykyymmkkkk", ".....kkkkkk....", "......kk.......", "..............."] },
+      d: ["....kkkk.......", "...kkkkkk......", "kkkkwwwkkk.....", "..kwwwwwkllk...", "..kkwwwkllllk..", "..kykkkyllmmk..", "..kyykyylmmmmk.", "...kyykyymmmmkk", "....kykyymmkkkk", ".....kkkkkk....", "......k.k......", "......k.k......"] },
     { id: "genette", nom: "Genette commune", latin: "Genetta genetta", mois: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nuit: true, quand: "toute l’année, la nuit",
       fait: "Tachetée, avec une longue queue annelée, elle grimpe aux arbres aussi bien qu’elle marche. Elle ne sort que la nuit, et presque personne ne la voit.",
       geste: "marche", f: { un: ["..................................", ".........................k...k....", "........................kYk.kYk...", ".............kkkkkkkkk..kNYkYNk...", "..........kkkNNNNNNNNNkkYYYYYYk...", "....kkkkkkYYNYYNYYNYYNNYYYYkYYkk..", "kkkkYYNNYYNYYNYYNYYNYYNYYYYYYYYYk.", "NYNNYYNNYYNNYYNYYNYYNYYYYYwYwwYk..", "NYNNkkkkkkYwwwwwwwwwwwwwYkkkkkk...", "kkkk......kkNkNkkkkkkNkNk.........", "............kNNk....kNkkNk........", ".............kk......k..k.........", ".................................."], deux: ["..................................", ".........................k...k....", "........................kYk.kYk...", ".............kkkkkkkkk..kNYkYNk...", "..........kkkNNNNNNNNNkkYYYYYYk...", "....kkkkkkYYNYYNYYNYYNNYYYYkYYkk..", "kkkkYYNNYYNYYNYYNYYNYYNYYYYYYYYYk.", "NYNNYYNNYYNNYYNYYNYYNYYYYYwYwwYk..", "NYNNkkkkkkYwwwwwwwwwwwwwYkkkkkk...", "kkkk......kkNkNkkkkkkNkNk.........", "...........kNkkNk....kNNk.........", "............k..k......kk..........", ".................................."] },
@@ -140,20 +140,19 @@
       }
       return { pose, x: e.x, y, miroir: e.dir > 0 };
     },
-    // tichodrome : grimpe par petits sauts en ouvrant ses ailes rouges, redescend en papillonnant
-    grimpe(e, t) {
-      if (!e.m) Object.assign(e, { m: "grimpe", y: 0, de: t });
-      let pose = "pose", x = 0, y = e.y;
-      if (e.m === "grimpe") {
-        const n = Math.floor((t - e.de) / 0.7), dans = (t - e.de) % 0.7;
-        if (e.k !== n) { e.k = n; e.y -= 7; e.ouvre = R() < 0.6; }
-        y = e.y; x = n % 2 ? 3 : 0; if (e.ouvre && dans > 0.15 && dans < 0.45) pose = "ailes";
-        if (e.y < -70) Object.assign(e, { m: "vole", de: t, y0: e.y });
+    // mésange : jamais immobile ; elle se retourne d'un coup, sautille par deux ou trois petits
+    // bonds, s'arrête, recommence, sans aller bien loin
+    sautille(e, t) {
+      if (!e.m) Object.assign(e, { m: "pose", de: t, dur: 1, x: 0, dir: -1 });
+      let pose = "pose", y = 0;
+      if (e.m === "pose") {
+        if (t - e.de > e.dur * 0.5 && !e.tourne && R() < 0.04) { e.dir = -e.dir; e.tourne = true; }
+        if (t - e.de > e.dur) { if (Math.abs(e.x) > 36) e.dir = -Math.sign(e.x); Object.assign(e, { m: "saut", de: t, x0: e.x, n: 1 + Math.floor(R() * 3), tourne: false }); }
       } else {
-        const u = Math.min(1, (t - e.de) / 3.2); y = e.y0 * (1 - u); x = 8 + Math.sin(u * Math.PI * 3) * 18; pose = Math.floor(t * 5) % 2 ? "ailes" : "pose";
-        if (u >= 1) Object.assign(e, { m: "grimpe", y: 0, de: t, k: null });
+        const u = Math.min(1, (t - e.de) / 0.18); e.x = e.x0 + 12 * e.dir * u; y = -8 * Math.sin(u * Math.PI); pose = u < 1 ? "saut" : "pose";
+        if (u >= 1) { if (--e.n > 0) Object.assign(e, { de: t + 0.06, x0: e.x }); else Object.assign(e, { m: "pose", de: t, dur: 0.6 + R() * 1.6 }); }
       }
-      return { pose, x, y };
+      return { pose, x: e.x, y, miroir: e.dir > 0 };
     },
     // genette : marche lente et basse, s'arrête pour écouter, repart
     marche(e, t, dt) {
@@ -170,21 +169,30 @@
 
   // --- il passe dans la scène, un peu plus d'une minute ----------------------------------------------
   let visite = null, attente = 0, bouge = 0;
+  // leur vraie taille, en pixels du décor (Lóló, 1,20 m, en fait 19 : un pixel = 6 cm ; une poule, 7).
+  // Les plus petits (papillons, rainette) gardent 3 pixels, pour qu'on puisse encore les voir.
+  const TAILLE = { mesange: 3, rougegorge: 3, huppe: 4.5, guepier: 5, "petit-duc": 3.5, citron: 3, flambe: 3, "moro-sphinx": 3, "paon-de-nuit": 3, rainette: 3, ecureuil: 7, "lezard-ocelle": 10, genette: 15 };
   function partir() { clearTimeout(attente); clearInterval(bouge); if (visite) visite.remove(); visite = null; }
-  function venir(b, scene, lieu) {
+  function venir(b, scene, lieu, ile) {
     partir();
-    const im = image(b), k = innerWidth <= 640 ? 2 : 3, r = H.alea("place|" + jourDe(H.maintenant()));
-    const img = H.el("img", { src: im.src, alt: "", width: im.w * k, height: im.h * k });
+    // (à leur taille dans le décor, arrondie au pixel de l'écran)
+    // (sur la ferme, un pixel du décor ; dans un jardin, 6 cm d'après l'échelle du jardin et le zoom)
+    const toile = scene.querySelector("canvas");
+    const px = ile ? (32 * (H.local.zoomTerrain || (innerWidth < 640 ? 0.75 : 1)) / (ile.caseM || 0.5)) * 0.06
+      : toile && toile.width ? toile.clientWidth / toile.width : 3;
+    const im = image(b), dpr = devicePixelRatio || 1;
+    const k = Math.max(1, Math.round(((TAILLE[b.id] || 4) * px / Math.max(im.w, im.h)) * dpr)) / dpr, r = H.alea("place|" + jourDe(H.maintenant()));
+    const img = H.el("img", { src: im.src, alt: "", style: "width:" + im.w * k + "px;height:" + im.h * k + "px" });
     visite = H.el("button.rencontre" + (H.ciel.etat().soleil.alt < -2 ? ".la-nuit" : ""), { type: "button", "aria-label": "Un animal de passage : " + b.nom,
       style: "left:" + Math.round(28 + r() * 44) + "%;top:" + Math.round(38 + r() * 24) + "%", onclick: (e) => { e.stopPropagation(); rencontrer(b, lieu); } }, img);
     scene.appendChild(visite);
     // (en JavaScript, à 15 images par seconde : il bouge même là où les animations CSS sont coupées)
-    const geste = GESTES[b.geste || (b.vol ? "vol" : "pose")], etat = {}, t0 = performance.now(), s = k / 3;
+    const geste = GESTES[b.geste || (b.vol ? "vol" : "pose")], etat = {}, t0 = performance.now(), s = Math.max(k, px / 3) / 3;
     let avant = t0, poseVue = null;
     bouge = setInterval(() => {
       const ici = performance.now(), t = (ici - t0) / 1000, o = geste(etat, t, (ici - avant) / 1000) || {};
       avant = ici;
-      if (o.pose && o.pose !== poseVue) { const f = image(b, false, o.pose); img.src = f.src; img.width = f.w * k; img.height = f.h * k; poseVue = o.pose; }
+      if (o.pose && o.pose !== poseVue) { const f = image(b, false, o.pose); img.src = f.src; img.style.width = f.w * k + "px"; img.style.height = f.h * k + "px"; poseVue = o.pose; }
       visite.style.transform = "translate(" + Math.round((o.x || 0) * s) + "px," + Math.round((o.y || 0) * s) + "px)";
       img.style.transform = "scaleX(" + (o.miroir ? -1 : 1) * (o.ailes ? 0.72 : 1) + ")";
     }, 1000 / 15);
@@ -218,7 +226,7 @@
       const b = H.jeu && quiPasse(), scene = document.querySelector(vue === "village" ? ".village" : ".cadre-toile-ile");
       if (!b || !scene || document.querySelector(".dialogue, .voile")) return;
       const ile = vue === "terrain" && (H.jeu.iles || {})[decodeURIComponent(location.hash.split("/")[1] || "")];
-      venir(b, scene, ile ? "dans « " + ile.nom + " »" : "sur la ferme");
+      venir(b, scene, ile ? "dans « " + ile.nom + " »" : "sur la ferme", ile || null);
     }, 9000);
   });
 
