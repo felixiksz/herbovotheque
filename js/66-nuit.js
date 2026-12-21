@@ -1695,6 +1695,9 @@
     eclairerCouche(chL, ch, carte, reflets);
     // ce qui brille par soi-même : les abat-jour allumés et la boule
     const g = prete(c2);
+    // (le jour, la lumière du velux blanchit tout le grenier : l'abat-jour de chevet est redessiné
+    // dans sa couleur de lin, pour qu'on voie bien qu'il est éteint)
+    if (moment === "jour") { g.save(); versLeLit(g); g.translate(-264, 0); abatJour(g, "#d6c29a"); g.restore(); }
     if (allumee) {
       g.save(); versLeLit(g); g.translate(-264, 0); abatJour(g, "#fff06a"); g.restore();
       g.save(); g.translate(0, ENC_DY); lampeEnceinte(g, "#fff06a"); g.restore();
@@ -2510,7 +2513,18 @@
   function regarderLeCiel() {
     const c = H.el("canvas", { style: "position:fixed;inset:0;width:100vw;height:100vh;z-index:300;cursor:pointer;image-rendering:pixelated" });
     document.body.appendChild(c);
-    const g = c.getContext("2d"), r = H.alea("ciel-ecran"), etoiles = Array.from({ length: 160 }, () => [r(), r() * r(), r() * 0.6 + 0.35]);
+    const g = c.getContext("2d");
+    // le vrai ciel : par le velux, on regarde vers le sud, assez haut ; les étoiles et les planètes
+    // sont à leur place du moment (recalculées chaque minute), en projection stéréographique
+    let ciel = H.ciel.cielEtoile(), calcule = Date.now();
+    const ALT0 = 52 * (Math.PI / 180);
+    const projette = (alt, az, w, h) => {
+      const a = alt * (Math.PI / 180), z = az * (Math.PI / 180);
+      const cosd = Math.sin(ALT0) * Math.sin(a) + Math.cos(ALT0) * Math.cos(a) * Math.cos(z);
+      if (cosd < -0.2) return null;
+      const k = 2 / (1 + cosd), s = Math.min(w / 2 / (2 * Math.tan((44 * Math.PI) / 360)), h / 2 / (2 * Math.tan((76 * Math.PI) / 360)));
+      return [w / 2 + k * Math.cos(a) * Math.sin(z) * s, h * 0.5 - k * (Math.cos(ALT0) * Math.sin(a) - Math.sin(ALT0) * Math.cos(a) * Math.cos(z)) * s];
+    };
     let anim;
     const fermer = () => { cancelAnimationFrame(anim); c.remove(); document.removeEventListener("keydown", echap); };
     const echap = (e) => e.key === "Escape" && fermer();
@@ -2523,8 +2537,26 @@
       else { const te = H.ciel.teinteCiel(alt, H.ciel.estMatin ? H.ciel.estMatin() : undefined); gr.addColorStop(0, te.haut); gr.addColorStop(1, te.bas); }
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
       if (nuit) {
-        for (const [x, y, a] of etoiles) { g.fillStyle = "rgba(255,240,250," + a + ")"; g.fillRect(Math.round(x * w), Math.round(y * h * 0.85), 1, 1); }
-        if (etat.lune.alt > -2) lunePlate(g, w * 0.75, h * 0.22, Math.max(6, w * 0.035), etat.lune.phase);
+        if (Date.now() - calcule > 60e3) { ciel = H.ciel.cielEtoile(); calcule = Date.now(); }
+        // (au crépuscule, seulement les plus brillantes)
+        const limite = alt < -12 ? 4.5 : alt < -9 ? 3 : alt < -6 ? 2 : 1;
+        const TEINTE = { r: [255, 170, 130], o: [255, 210, 160], b: [200, 220, 255], "": [255, 244, 236] };
+        for (const s of ciel) {
+          if (s.alt < 0 || s.mag > limite) continue;
+          const q = projette(s.alt, s.az, w, h);
+          if (!q || q[0] < -2 || q[0] > w + 2 || q[1] < -2 || q[1] > h + 2) continue;
+          const [cr, cg, cb] = TEINTE[s.c || ""], x = Math.round(q[0]), y = Math.round(q[1]);
+          // (elles scintillent un peu près de l'horizon ; les planètes, non)
+          const sc = s.planete ? 1 : 1 - Math.max(0, 0.35 - s.alt / 100) * (0.5 + 0.5 * Math.sin(t / 180 + s.az * 7));
+          const a = Math.max(0.25, Math.min(1, 1.1 - s.mag * 0.2)) * sc * Math.min(1, s.alt / 6);
+          g.fillStyle = "rgba(" + cr + "," + cg + "," + cb + "," + a.toFixed(2) + ")";
+          g.fillRect(x, y, 1, 1);
+          if (s.mag < 0.6) {
+            g.fillStyle = "rgba(" + cr + "," + cg + "," + cb + "," + (a * (s.mag < -1.5 ? 0.7 : 0.4)).toFixed(2) + ")";
+            g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1);
+          }
+        }
+        if (etat.lune.alt > -2) { const q = projette(etat.lune.alt, etat.lune.az, w, h); if (q) lunePlate(g, q[0], q[1], Math.max(6, w * 0.035), etat.lune.phase); }
       }
       const met = H.ciel.meteo || {}, moment = H.nuages.moment(alt, met.nuages > 70, met.type);
       // (autant de nuages que dans le vrai ciel : quelques-uns par beau temps, beaucoup s'il est couvert)
