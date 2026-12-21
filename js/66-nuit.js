@@ -828,33 +828,54 @@
         });
       }
     }
-    // l'île : l'herbe en touffes, la terre rouge, la terre et ses cailloux, puis le sous-sol des
-    // calanques, comme dans la roche du massif : sous la terre rouge (l'argile qui reste quand le
-    // calcaire se dissout), un sol brun plein de cailloux ; puis le calcaire fissuré en blocs, l'argile
-    // rouge descendue dans les fentes ; puis le grand calcaire blanc (l'urgonien) en bancs épais
-    // presque horizontaux, coupés de diaclases, creusé de grottes karstiques avec leurs stalactites et,
-    // tout au fond de la plus grande, l'eau d'une rivière souterraine ; tout en bas, les bancs plus
-    // fins et plus sombres des calcaires marneux. Les ombres restent bleues, jamais grises.
+    // l'île : l'herbe en touffes, puis le sous-sol des calanques d'après une vraie coupe : une épaisse
+    // terre rouge vif (l'argile qui reste quand le calcaire se dissout), pleine de cailloux calcaires
+    // et traversée de racines ; dessous, des pierres calcaires anguleuses prises dans la terre rouge,
+    // de plus en plus serrées ; puis le calcaire massif, sans lits marqués, beige et taché d'orange
+    // par l'argile, avec quelques grandes fissures ; plus bas, des grottes karstiques avec
+    // leurs stalactites et l'eau d'une rivière souterraine ; tout en bas, les bancs plus fins et plus
+    // sombres des calcaires marneux. Les ombres restent bleues, jamais grises.
     const { g: IG, d: ID } = PAYS.ile, F = PAYS.fond;
     const GROTTES = [];
     for (let k = Math.floor(IG / 520); k * 520 < ID; k++) {
       if (hsh(k, 61) > 0.55) continue;
-      GROTTES.push({ x: k * 520 + 120 + hsh(k, 62) * 280, y: SOL_DEHORS + 290 + hsh(k, 63) * 230, rx: 55 + hsh(k, 64) * 70, ry: 22 + hsh(k, 65) * 20, eau: hsh(k, 66) < 0.5 });
+      GROTTES.push({ x: k * 520 + 120 + hsh(k, 62) * 280, y: SOL_DEHORS + 330 + hsh(k, 63) * 200, rx: 55 + hsh(k, 64) * 70, ry: 22 + hsh(k, 65) * 20, eau: hsh(k, 66) < 0.5 });
+    }
+    // (la terre rouge, avec ses nuances sombres : des zones plus foncées, et le grain)
+    const ROUGE = ["#5e1e10", "#6e2412", "#7a2a16", "#8f3218", "#a3361a", "#b8401e", "#c94a24", "#d2582c"];
+    const terreRouge = (x, prof, h) => {
+      const t = bruit2(x / 26, prof / 16, 44) * 0.5 + bruit2(x / 7, prof / 6, 45) * 0.3 + h * 0.2;
+      return ROUGE[Math.max(0, Math.min(7, Math.floor((t - 0.02) * 10)))];
+    };
+    // des pierres anguleuses (cellules de taille CX × CY) : renvoie leur couleur, ou null
+    function pierres(x, prof, h, b2, CX, CY, rayon, graine, rares) {
+      const gi = Math.floor(x / CX), gj = Math.floor(prof / CY);
+      let best = 9, bdx = 0, bdy = 0;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        const ci = gi + di, cj = gj + dj;
+        if (hsh(ci, cj + graine + 3) < rares) continue;
+        const px = (ci + hsh(ci, cj + graine)) * CX, py = (cj + hsh(ci, cj + graine + 1)) * CY;
+        const dx = (x - px) / CX, dy = (prof - py) / CY, e = Math.max(Math.abs(dx), Math.abs(dy)) * 0.55 + (Math.abs(dx) + Math.abs(dy)) * 0.45;
+        const r = rayon * (0.6 + hsh(ci, cj + graine + 2) * 0.8);
+        if (e / r < best) { best = e / r; bdx = dx; bdy = dy; }
+      }
+      if (best >= 1) return null;
+      if (best > 0.82) return bdx + bdy < 0 ? "#f6eedc" : "#c2cdec";
+      return calcaire(x, prof, h, b2);
     }
     function strate(x, y, prof, h) {
-      const b2 = 70 + bruit2(x / 60, 0.5, 41) * 40, b3 = 175 + bruit2(x / 80, 1.5, 42) * 35, b4 = 600 + bruit2(x / 140, 2.5, 43) * 30 + x * 0.015;
-      // le sol brun et ses cailloux
-      if (prof < b2) return h < 0.18 ? "#4b3427" : h < 0.6 ? "#9a6a3c" : "#7a4520";
-      // le calcaire fissuré : des blocs, l'argile rouge dans les fentes (de moins en moins en descendant)
+      const b2 = 80 + bruit2(x / 55, 0.5, 41) * 40, b3 = b2 + 120 + bruit2(x / 40, 1.5, 42) * 50, b4 = 620 + bruit2(x / 140, 2.5, 43) * 30 + x * 0.015;
+      // la terre rouge
+      if (prof < b2) return terreRouge(x, prof, h);
+      // l'éboulis : de gros blocs clairs anguleux, et des cailloux de plus en plus serrés en
+      // descendant, la terre rouge entre eux, jusqu'à la roche
       if (prof < b3) {
-        // (des fentes sinueuses, de deux réseaux qui se croisent : des blocs tous différents)
-        const prop = (prof - b2) / (b3 - b2), fente = 0.05 + (1 - prop) * 0.05;
-        const f1 = Math.abs(bruit2(x / 26, prof / 19, 73) - 0.5), f2 = Math.abs(bruit2(x / 41, prof / 13, 74) - 0.5);
-        if (f1 < fente || f2 < fente * 0.8) return h < 0.3 ? "#9a4a2a" : "#c96a3a";
-        if (f1 < fente * 1.9 || f2 < fente * 1.6) return "#c2cdec";
-        return h < 0.1 ? "#e9c99a" : "#efe6cf";
+        const f = (prof - b2) / (b3 - b2);
+        return pierres(x, prof, h, b2, 52, 36, 0.5 + 0.3 * f, 140, 0.35)
+          || pierres(x, prof, h, b2, 17, 12, 0.16 + 0.6 * f, 150, 0)
+          || terreRouge(x, prof, h);
       }
-      // les grottes, dans le grand calcaire
+      // les grottes
       for (const G of GROTTES) {
         const dx = (x - G.x) / G.rx, dy = (y - G.y) / G.ry, e = dx * dx + dy * dy;
         if (e < 1.25 && prof < b4) {
@@ -866,25 +887,33 @@
           if (e < 1.12) return "#8a98cc";
         }
       }
-      // le grand calcaire blanc, en bancs épais presque horizontaux, et ses diaclases
+      // le calcaire massif : quelques grandes fissures, à peine un lit de loin en loin
       if (prof < b4) {
-        // (des bancs qui ondulent et s'amincissent par endroits ; des diaclases en biais, qui ne
-        // traversent pas tous les bancs)
-        const yy = prof - b3 - x * 0.03 + (bruit2(x / 90, prof / 200, 93) - 0.5) * 22, banc = Math.floor(yy / 46), f = yy - banc * 46;
-        if (f < 1.4) return "#8a98cc";
-        if (f < 4) return "#c2cdec";
-        const pj = 90 + hsh(banc, 91) * 90, xj = x + f * (hsh(banc, 94) - 0.5) * 0.8 + (bruit2(x / 20, prof / 9, 95) - 0.5) * 6;
-        const kj = Math.floor((xj + hsh(banc, 92) * 200) / pj), jx = (((xj + hsh(banc, 92) * 200) % pj) + pj) % pj;
-        if (hsh(kj, banc + 96) < 0.6) {
-          if (jx < 1.3) return "#8a98cc";
-          if (jx < 3.2) return "#d8d6ee";
+        // (des fissures presque verticales, une par endroit, qui ondulent un peu et s'arrêtent)
+        for (const gx of [Math.floor(x / 70) - 1, Math.floor(x / 70), Math.floor(x / 70) + 1]) {
+          if (hsh(gx, 120) < 0.35) continue;
+          const d0 = hsh(gx, 121) * 200, d1 = d0 + 80 + hsh(gx, 122) * 260;
+          if (prof < b2 + d0 || prof > b2 + d1) continue;
+          const jx = gx * 70 + 10 + hsh(gx, 123) * 50 + (prof - b2) * (hsh(gx, 124) - 0.5) * 0.25 + (bruit2(prof / 22, gx, 125) - 0.5) * 9;
+          const ec = x - jx;
+          if (Math.abs(ec) < 0.9) return "#8a98cc";
+          if (ec > 0 && ec < 2.6) return "#c2cdec";
         }
-        return h < 0.05 ? "#e9c99a" : banc % 2 ? (h < 0.5 ? "#f3f0dc" : "#efe6cf") : h < 0.5 ? "#f6eedc" : "#f3ecd6";
+        const lit = (prof - x * 0.02 + bruit2(x / 60, prof / 90, 109) * 30) % 120;
+        if (lit < 1.2 && bruit2(x / 30, prof / 120, 110) > 0.5) return "#c2cdec";
+        return calcaire(x, prof, h, b2);
       }
       // les calcaires marneux, en bancs fins qui alternent
-      const yy = prof - b4, banc = Math.floor(yy / 13), f = yy - banc * 13;
+      const yy = prof - b4 + (bruit2(x / 50, prof / 60, 111) - 0.5) * 8, banc = Math.floor(yy / 13), f = yy - banc * 13;
       if (f < 1.3) return "#6c72b0";
       return banc % 2 ? (h < 0.4 ? "#c9a86a" : "#d6b87c") : h < 0.4 ? "#9a7a56" : "#a88660";
+    }
+    // le calcaire : beige, rugueux, taché d'orange par l'argile, de moins en moins en descendant
+    function calcaire(x, prof, h, b2) {
+      const tache = bruit2(x / 22, prof / 16, 112) - (prof - b2) / 420;
+      if (tache > 0.62) return h < 0.5 ? "#e0a868" : "#d99a5a";
+      if (tache > 0.5) return h < 0.5 ? "#ebc48e" : "#e6bb80";
+      return h < 0.07 ? "#c9b48a" : h < 0.4 ? "#e9d6b0" : h < 0.8 ? "#efe0c0" : "#f6eedc";
     }
     const bord = (x, y) => (x < (IG + ID) / 2 ? IG + (y - SOL_DEHORS) * 0.18 + hsh(Math.floor(y / 9), 5) * 6 : ID - (y - SOL_DEHORS) * 0.18 - hsh(Math.floor(y / 9), 6) * 6);
     for (let i = 0; i < W; i++) {
@@ -898,7 +927,7 @@
         const prof = y - SOL_DEHORS, h = hsh(xi, j + j0);
         let c;
         if (prof < 2 * p) c = h < 0.2 ? "#2f6b35" : "#3f8a42";
-        else if (prof < 18) c = h < 0.12 ? "#7a4520" : h < 0.45 ? "#e8714a" : h < 0.9 ? "#c96a3a" : "#9a6a3c";
+        else if (prof < 14) c = h < 0.15 ? "#7a2a16" : h < 0.6 ? "#a3361a" : "#8a3a20";
         else c = strate(x, y, prof, h);
         pose(i, j, c);
       }
@@ -906,25 +935,36 @@
       const hT = hsh(xi, 31) < 0.45 ? 1 : hsh(xi, 31) < 0.8 ? 2 : 3, js = J(SOL_DEHORS);
       for (let k = 1; k <= hT; k++) pose(i, js - k, k === hT ? (hsh(xi, 33) < 0.5 ? "#9cc77a" : "#6cbd5c") : "#4aa63e");
     }
-    // les cailloux dans la terre, avec leur reflet et leur ombre
+    // les cailloux calcaires dans la terre rouge, avec leur reflet et leur ombre
     for (let ci = Math.floor(Math.max(R.x0, IG) / 30); ci * 30 < Math.min(R.x1, ID); ci++) for (let cj = 0; cj < 4; cj++) {
       if (hsh(ci, cj + 49) > 0.6) continue;
       if (hsh(ci, cj + 50) > 0.45) continue;
       const cx = ci * 30 + hsh(ci, cj + 51) * 30, cy = SOL_DEHORS + 24 + cj * 16 + hsh(ci, cj + 52) * 10, rr = 4 + hsh(ci, cj + 53) * 5;
-      ovale(cx, cy, rr * 1.4, rr, (i, j, dx, dy) => pose(i, j, dx * dx + dy * dy > 0.7 ? "#4b3427" : dx + dy < -0.6 ? "#c2cdec" : "#8a98cc"));
+      ovale(cx, cy, rr * 1.4, rr, (i, j, dx, dy) => pose(i, j, dx * dx + dy * dy > 0.7 ? "#7a2a16" : dx + dy < -0.6 ? "#f6eedc" : dx + dy > 0.5 ? "#c2cdec" : "#e0cfa8"));
     }
-    // les racines des grands pins, qui descendent dans la terre
+    // les racines des grands pins : de grosses racines qui s'étalent sous la surface puis plongent,
+    // de plus en plus fines, avec des racines secondaires (le dessus éclairé, le dessous sombre)
+    const boule = (x, y, r, k) => {
+      const ci = I(x), cj = J(y), R = Math.max(0.5, r / p);
+      for (let dj = -Math.ceil(R); dj <= Math.ceil(R); dj++) for (let di = -Math.ceil(R); di <= Math.ceil(R); di++) {
+        if (di * di + dj * dj > R * R + 0.3) continue;
+        pose(ci + di, cj + dj, dj < -R * 0.4 ? "#8a5a34" : dj > R * 0.4 ? "#3a2418" : k % 5 === 0 ? "#6a4428" : "#5e3d28");
+      }
+    };
+    const racine = (x, y, ang, ep, n, graine, prof) => {
+      for (let s = 0; s < n; s++) {
+        const l = 7 + hsh(graine, s) * 5, e = ep * (1 - (s / n) * 0.85);
+        for (let u = 0; u < l; u += p * 0.7) boule(x + Math.cos(ang) * u, y + Math.sin(ang) * u, e / 2, s);
+        x += Math.cos(ang) * l; y += Math.sin(ang) * l;
+        if (prof < 2 && e > p * 1.5 && hsh(graine, s + 50) < 0.35) racine(x, y, ang + (hsh(graine, s + 60) < 0.5 ? -0.8 : 0.8), e * 0.55, Math.ceil((n - s) * 0.6), graine * 7 + s, prof + 1);
+        // (elle ondule, et finit par plonger)
+        ang += (hsh(graine, s + 40) - 0.5) * 0.45; ang = ang * 0.9 + (Math.PI / 2) * 0.1;
+        if (y < bas + 4) ang = Math.max(ang, 0.25);
+      }
+    };
     for (const a of ARBRES) {
       if (a.cypres || a.x < IG || a.x > ID) continue;
-      for (let r = 0; r < 4; r++) {
-        let x = a.x + (r - 1.5) * 4, y = bas + 2;
-        const dir = (r - 1.5) * 0.5;
-        for (let s = 0; s < 14; s++) {
-          const nx = x + dir * 5 + (hsh(a.x + r, s) - 0.5) * 6, ny = y + 4;
-          trait(x, y, nx, ny, 1, (i, j) => pose(i, j, s % 3 ? "#4b3427" : "#7a4520"));
-          x = nx; y = ny;
-        }
-      }
+      for (let r = 0; r < 5; r++) racine(a.x + (r - 2) * 3, bas + 1, Math.PI / 2 + (r - 2) * 0.62, (r === 2 ? 11 : 8) * Math.max(0.6, Math.min(1.2, (a.h || 300) / 400)), 16, a.x * 3 + r, 0);
     }
     // la garrigue, le long du sol : romarin, lentisque, lavande
     for (let x = Math.floor(R.x0 / 23) * 23; x < R.x1; x += 23) {
