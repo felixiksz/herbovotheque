@@ -291,7 +291,7 @@
     async chargerMeteo(forcer) {
       const { lat, lon } = H.jeu.lieu;
       const cache = H.local.meteo;
-      if (!forcer && cache && cache.lat === lat && cache.lon === lon && cache.humidite != null && Date.now() - cache.le < 30 * 60e3) {
+      if (!forcer && cache && cache.lat === lat && cache.lon === lon && cache.humidite != null && "mer" in cache && Date.now() - cache.le < 30 * 60e3) {
         H.ciel.meteo = cache;
         return cache;
       }
@@ -304,8 +304,14 @@
         const [libelle, type] = libelleMeteo(d.weather_code);
         H.ciel.meteo = {
           lat, lon, le: Date.now(), temperature: Math.round(d.temperature_2m), code: d.weather_code,
-          nuages: d.cloud_cover, pluie: d.precipitation, vent: Math.round(d.wind_speed_10m), humidite: d.relative_humidity_2m, libelle, type,
+          nuages: d.cloud_cover, pluie: d.precipitation, vent: Math.round(d.wind_speed_10m), humidite: d.relative_humidity_2m, libelle, type, mer: null,
         };
+        // la température de la mer, au point de mer le plus proche (pour la baignade des balades)
+        try {
+          const rm = await fetch("https://marine-api.open-meteo.com/v1/marine?latitude=" + lat.toFixed(2) + "&longitude=" + lon.toFixed(2) + "&current=sea_surface_temperature&cell_selection=sea");
+          const sst = ((await rm.json()).current || {}).sea_surface_temperature;
+          if (typeof sst === "number") H.ciel.meteo.mer = Math.round(sst);
+        } catch (e) { /* pas de température de la mer : tant pis */ }
         await H.d.majLocal((l) => (l.meteo = H.ciel.meteo));
         H.emettre("meteo", H.ciel.meteo);
       } catch (err) {

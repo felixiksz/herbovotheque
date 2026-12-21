@@ -81,8 +81,8 @@
   // --- le feu de cheminée ------------------------------------------------------------------
   // Sous 16 °C, on peut faire du feu dans le poêle de la maison. Il faut du bois sec : il est rangé
   // dehors, contre la maison, et ƟvƟ va en chercher une brassée (on en garde six bûches au plus).
-  // Une bûche fait un feu de quatre heures. Quand le feu brûle, la fumée sort de la cheminée, et
-  // il fait trop froid pour se baigner pendant les balades.
+  // Une bûche fait un feu de quatre heures. Quand le feu brûle, la fumée sort de la cheminée.
+  // (La baignade des balades, elle, est toujours possible : on voit la température de l'eau.)
   const FROID = 16, FEU_DUREE = 4 * 3600e3, BOIS_MAX = 6;
   const cheminee = {
     temperature: () => { const m = H.ciel.meteo || {}; return m.temperature; },
@@ -4435,7 +4435,7 @@
     poses(S.devant, b, 1.3, (x, taille) => arbreBalade(ctx, x, h * 1.04, taille, moA, dpr) || pinPlat(ctx, x, h * 1.04, taille, nuit ? "#0f2218" : "#1f6b34", nuit ? "#0b1a12" : "#134a24", nuit ? "#0f2218" : "#4a2e20"));
     // On peut aller se baigner quand le chemin longe la crique aux rochers rouges. En y arrivant,
     // on s'arrête (même si quelqu'un est en train de raconter une histoire) ; une fois la bulle
-    // fermée, on attend un moment devant la crique avant de repartir. S'il fait froid, ƟvƟ le dit.
+    // fermée, on attend un moment devant la crique avant de repartir.
     const parle = !!H.$(".dialogue");
     // (on ne s'arrête à la crique, et on ne se baigne, que quand les collines ont laissé place au large)
     const merOuverte = presenceRangee(RANGEES_B - 1, avance) < 0.05;
@@ -4445,9 +4445,14 @@
       if (!b.criqueDepuis) {
         b.criqueDepuis = t;
       }
-      if (t - b.criqueDepuis > (cheminee.froid() ? 1500 : 14000)) { b.attenteCrique = false; b.pause = false; }
+      if (t - b.criqueDepuis > 14000) { b.attenteCrique = false; b.pause = false; }
     }
-    if (b.bain) b.bain.hidden = !(ici > 0.6 && merOuverte && !b.baignade && !parle && !cheminee.froid());
+    // on peut toujours se baigner à côté de l'eau ; le bouton dit la température de la mer
+    if (b.bain) {
+      b.bain.hidden = !(ici > 0.6 && merOuverte && !b.baignade && !parle);
+      const mer = (H.ciel.meteo || {}).mer, texte = mer != null ? "Aller se baigner · l’eau est à " + mer + " °C" : "Aller se baigner";
+      if (!b.bain.hidden && b.bain.textContent !== texte) b.bain.textContent = texte;
+    }
     // la pluie, quand il pleut vraiment (ou que Lóló l'a fait tomber)
     const m = H.ciel.meteo || {};
     if ((H.pluieMagique && H.pluieMagique()) || m.type === "pluie" || m.type === "orage") {
