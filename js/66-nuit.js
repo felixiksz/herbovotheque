@@ -556,6 +556,20 @@
   // ses bords ; et les arbres tout autour de la maison (les grands pins des guirlandes, les cyprès,
   // les pins plus loin).
   const PAYS = { horizon: SOL_DEHORS - 46, mer: SOL_DEHORS + 900, fond: SOL_DEHORS + 800, ile: { g: -870, d: 1650 } };
+  // Le relief du sol autour de la maison : des bosses et des talus doux (jamais en creux sous la
+  // ligne du sol, pour que ce qui est posé derrière ne flotte pas). À plat sous la maison et son
+  // porche, au pied des grands arbres, et sous la roulotte, la boîte aux lettres et le labo.
+  const PLATS = [[-200, LARGE + 24], [-735, -395], [-560, -480], [905, 1215]];
+  const bruitSol = (t, g) => { const a = Math.floor(t), f = t - a, u = f * f * (3 - 2 * f); return hsh(a, g) * (1 - u) + hsh(a + 1, g) * u; };
+  function reliefSol(x) {
+    let k = 1;
+    for (const [a, b] of PLATS) { const d = x < a ? a - x : x > b ? x - b : 0; k = Math.min(k, Math.min(1, d / 45)); }
+    for (const a of ARBRES) k = Math.min(k, Math.min(1, Math.max(0, Math.abs(x - a.x) - 22) / 40));
+    if (k <= 0) return 0;
+    return Math.max(0, (bruitSol(x / 170, 201) * 30 + bruitSol(x / 60, 202) * 9 - 7) * k);
+  }
+  // la ligne du sol à l'abscisse x (plus haut là où le terrain se soulève)
+  const surface = (x) => SOL_DEHORS - reliefSol(x);
   const ARBRES = [
     ...[[-300, 300], [LARGE + 104, 320]].map(([x, h]) => ({ x, h, cypres: true, pres: true })),
     ...[-216, -380, -480, -620, -760, LARGE + 46, LARGE + 170, LARGE + 290, LARGE + 760, LARGE + 900].map((x) => {
@@ -842,10 +856,12 @@
       GROTTES.push({ x: k * 520 + 120 + hsh(k, 62) * 280, y: SOL_DEHORS + 330 + hsh(k, 63) * 200, rx: 55 + hsh(k, 64) * 70, ry: 22 + hsh(k, 65) * 20, eau: hsh(k, 66) < 0.5 });
     }
     // (la terre rouge, avec ses nuances sombres : des zones plus foncées, et le grain)
-    const ROUGE = ["#661018", "#7a1418", "#8c1c18", "#9c261a", "#a8301a", "#b8401e", "#c94a24", "#d2582c"];
-    const terreRouge = (x, prof, h) => {
-      const t = bruit2(x / 26, prof / 16, 44) * 0.5 + bruit2(x / 7, prof / 6, 45) * 0.3 + h * 0.2;
-      return ROUGE[Math.max(0, Math.min(7, Math.floor((t - 0.02) * 10)))];
+    // (le camaïeu rouille, en taches grandes et diffuses : le passage d'une teinte à l'autre se fait en
+    // pixels mêlés, sans bord net)
+    const ROUGE = ["#4a1c10", "#66260e", "#823212", "#9c4016", "#b4501c", "#c86224", "#d87830", "#e49244"];
+    const terreRouge = (x, prof, h, s = 0) => {
+      const t = bruit2(x / 34, prof / 22, 44) * 0.8 + bruit2(x / 12, prof / 10, 45) * 0.2;
+      return ROUGE[Math.max(0, Math.min(7, Math.floor((t - 0.1) * 10 + (h - 0.5) * 1.2 + s)))];
     };
     // des pierres anguleuses (cellules de taille CX × CY) : renvoie leur couleur, ou null
     function pierres(x, prof, h, b2, CX, CY, rayon, graine, rares) {
@@ -860,21 +876,15 @@
         if (e / r < best) { best = e / r; bdx = dx; bdy = dy; }
       }
       if (best >= 1) return null;
-      if (best > 0.82) return bdx + bdy < 0 ? "#f6eedc" : "#c2cdec";
+      if (best > 0.8) return bdx + bdy < 0 ? "#f6eedc" : bdy > 0 ? "#4a1c10" : "#c2cdec";
       return calcaire(x, prof, h, b2);
     }
     function strate(x, y, prof, h) {
-      const b2 = 80 + bruit2(x / 55, 0.5, 41) * 40, b3 = b2 + 120 + bruit2(x / 40, 1.5, 42) * 50, b4 = 620 + bruit2(x / 140, 2.5, 43) * 30 + x * 0.015;
+      const b2 = 130 + bruit2(x / 45, 0.5, 41) * 34, b3 = b2 + 110 + bruit2(x / 40, 1.5, 42) * 50, b4 = 620 + bruit2(x / 140, 2.5, 43) * 30 + x * 0.015;
       // la terre rouge
       if (prof < b2) return terreRouge(x, prof, h);
-      // l'éboulis : de gros blocs clairs anguleux, et des cailloux de plus en plus serrés en
-      // descendant, la terre rouge entre eux, jusqu'à la roche
-      if (prof < b3) {
-        const f = (prof - b2) / (b3 - b2);
-        return pierres(x, prof, h, b2, 52, 36, 0.5 + 0.3 * f, 140, 0.35)
-          || pierres(x, prof, h, b2, 17, 12, 0.16 + 0.6 * f, 150, 0)
-          || terreRouge(x, prof, h);
-      }
+      // l'éboulis : des pierres claires anguleuses serrées, la terre plus sombre logée entre elles
+      if (prof < b3) return pierres(x, prof, h, b2, 26, 19, 0.6, 150, 0) || terreRouge(x, prof, h, -2);
       // les grottes
       for (const G of GROTTES) {
         const dx = (x - G.x) / G.rx, dy = (y - G.y) / G.ry, e = dx * dx + dy * dy;
@@ -919,12 +929,13 @@
     for (let i = 0; i < W; i++) {
       const x = X(i), xi = i + i0;
       if (x < IG || x > ID) continue;
-      for (let j = Math.max(0, J(SOL_DEHORS)); j < Hh; j++) {
+      const sx = surface(x);
+      for (let j = Math.max(0, J(sx)); j < Hh; j++) {
         const y = Y(j);
         const fondIci = F + hsh(Math.floor(x / 24), 7) * 10;
         if (y > fondIci) break;
         if ((x < (IG + ID) / 2 && x < bord(x, y)) || (x >= (IG + ID) / 2 && x > bord(x, y))) continue;
-        const prof = y - SOL_DEHORS, h = hsh(xi, j + j0);
+        const prof = y - sx, h = hsh(xi, j + j0);
         let c;
         if (prof < 2 * p) c = h < 0.2 ? "#2f6b35" : "#3f8a42";
         else if (prof < 14) c = h < 0.15 ? "#7a1418" : h < 0.6 ? "#a8301a" : "#8c1c18";
@@ -932,15 +943,32 @@
         pose(i, j, c);
       }
       // les touffes d'herbe au-dessus du sol
-      const hT = hsh(xi, 31) < 0.45 ? 1 : hsh(xi, 31) < 0.8 ? 2 : 3, js = J(SOL_DEHORS);
+      const hT = hsh(xi, 31) < 0.45 ? 1 : hsh(xi, 31) < 0.8 ? 2 : 3, js = J(sx);
       for (let k = 1; k <= hT; k++) pose(i, js - k, k === hT ? (hsh(xi, 33) < 0.5 ? "#9cc77a" : "#6cbd5c") : "#4aa63e");
     }
     // les cailloux calcaires dans la terre rouge, avec leur reflet et leur ombre
-    for (let ci = Math.floor(Math.max(R.x0, IG) / 30); ci * 30 < Math.min(R.x1, ID); ci++) for (let cj = 0; cj < 4; cj++) {
-      if (hsh(ci, cj + 49) > 0.6) continue;
-      if (hsh(ci, cj + 50) > 0.45) continue;
-      const cx = ci * 30 + hsh(ci, cj + 51) * 30, cy = SOL_DEHORS + 24 + cj * 16 + hsh(ci, cj + 52) * 10, rr = 4 + hsh(ci, cj + 53) * 5;
-      ovale(cx, cy, rr * 1.4, rr, (i, j, dx, dy) => pose(i, j, dx * dx + dy * dy > 0.7 ? "#7a2a16" : dx + dy < -0.6 ? "#f6eedc" : dx + dy > 0.5 ? "#c2cdec" : "#e0cfa8"));
+    for (let ci = Math.floor(Math.max(R.x0, IG) / 30); ci * 30 < Math.min(R.x1, ID); ci++) for (let cj = 0; cj < 7; cj++) {
+      if (hsh(ci, cj + 49) > 0.5) continue;
+      if (hsh(ci, cj + 50) > 0.4) continue;
+      const cx = ci * 30 + hsh(ci, cj + 51) * 30, cy = surface(ci * 30 + 15) + 20 + cj * 16 + hsh(ci, cj + 52) * 10, rr = 3 + hsh(ci, cj + 53) * 3.5;
+      ovale(cx, cy, rr * 1.4, rr, (i, j, dx, dy) => pose(i, j, dx * dx + dy * dy > 0.7 ? (dx + dy < 0 ? "#f6eedc" : "#4a1c10") : "#e0cfa8"));
+    }
+    // les fines racines des herbes et des buissons, qui pendent dans la terre rouge, avec quelques
+    // radicelles (pas sous la maison)
+    for (let k = Math.floor(Math.max(R.x0, IG + 20) / 22); k * 22 < Math.min(R.x1, ID - 20); k++) {
+      if (hsh(k, 171) > 0.6) continue;
+      let x = k * 22 + hsh(k, 172) * 22;
+      if (x > -195 && x < LARGE + 20) continue;
+      let y = surface(x) + 2;
+      const L = 40 + hsh(k, 173) * 110;
+      for (let s = 0; s < L; s += p) {
+        x += (bruit2(s / 18, k, 174) - 0.5) * p * 0.9; y += p;
+        pose(I(x), J(y), Math.floor(s / p) % 4 ? "#3a2418" : "#8a5a34");
+        if (hsh(k, Math.floor(s / p) + 175) < 0.05) {
+          let bx = x, by = y;
+          for (let t = 0; t < 6; t++) { bx += (hsh(k, t + s) < 0.5 ? -1 : 1) * p; by += p; pose(I(bx), J(by), "#3a2418"); }
+        }
+      }
     }
     // les racines des grands pins : de grosses racines qui s'étalent sous la surface puis plongent,
     // de plus en plus fines, avec des racines secondaires (le dessus éclairé, le dessous sombre)
@@ -971,7 +999,7 @@
       if (x < IG + 30 || x > ID - 30 || (x > -200 && x < LARGE + 40) || hsh(x, 21) > 0.6) continue;
       const sorte = Math.floor(hsh(x, 22) * 3), r = 10 + hsh(x, 23) * 10;
       const T = [["#9cc77a", "#4aa63e", "#2f6b35"], ["#a8d8ec", "#7f97f2", "#3a3aa8"], ["#9cc77a", "#3f8a42", "#1e3d25"]][sorte];
-      ovale(x, bas - r * 0.55, r, r * 0.6, (i, j, dx, dy) => {
+      ovale(x, surface(x) + 2 - r * 0.55, r, r * 0.6, (i, j, dx, dy) => {
         let c = dy < -0.45 || dx < -0.6 ? T[0] : dy > 0.4 || dx > 0.6 ? T[2] : T[1];
         if (hsh(i + i0, j + j0) < 0.18) c = T[0];
         if (sorte === 1 && dy < -0.3 && hsh(i + i0, j + j0 + 9) < 0.3) c = "#8a58cc";
@@ -1136,7 +1164,9 @@
     const m = H.ciel.meteo || {};
     const neige = m.type === "neige" && !(H.pluieMagique && H.pluieMagique());
     if (!((H.pluieMagique && H.pluieMagique()) || m.type === "pluie" || m.type === "orage" || neige)) return;
-    ctx.save(); ctx.beginPath(); ctx.rect(R.x0, R.y0, R.x1 - R.x0, SOL_DEHORS - R.y0); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(R.x0, R.y0); ctx.lineTo(R.x1, R.y0);
+    for (let x = R.x1; x >= R.x0 - 8; x -= 8) ctx.lineTo(x, surface(x));
+    ctx.closePath(); ctx.clip();
     if (neige) { neigeDehors(ctx, t, R, p, moment); ctx.restore(); return; }
     const L = R.x1 - R.x0, Hh = SOL_DEHORS - R.y0, fort = m.type === "orage" ? 1.6 : 1;
     ctx.fillStyle = moment === "jour" ? "rgba(96,108,130,0.12)" : "rgba(20,22,50,0.18)";
