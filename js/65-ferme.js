@@ -1742,7 +1742,8 @@
     // la nuit, la Lune dans son signe ; le jour, le Soleil dans le sien
     const e = H.ciel.etat(), jour = e.soleil.alt > 0, z = jour ? H.ciel.signeSoleil() : H.ciel.signeLune();
     // (la phase de la lune seulement la nuit)
-    const lune = (jour ? "" : H.ciel.nomPhase(e.lune.phase) + " · ") + (jour ? "Soleil" : "Lune") + " en " + z.signe + " " + z.degre + "°";
+    // (quand les planètes sont affichées, le signe est déjà dans leur rangée)
+    const lune = H.jeu.planetes ? (jour ? null : H.ciel.nomPhase(e.lune.phase)) : (jour ? "" : H.ciel.nomPhase(e.lune.phase) + " · ") + (jour ? "Soleil" : "Lune") + " en " + z.signe + " " + z.degre + "°";
     scene.heureMeteo.textContent = [m && m.temperature != null ? m.temperature + " °C" : null, m && m.humidite != null ? m.humidite + " % d’humidité" : null,
       m && m.libelle ? m.libelle.toLowerCase() : null, lune, lieu].concat(H.anniversaires ? H.anniversaires.rappel() : []).filter(Boolean).join(" · ");
     // (si ƟvƟ l'a choisi : les sept planètes traditionnelles, au degré près, avec leurs symboles)
