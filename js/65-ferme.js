@@ -2143,36 +2143,48 @@
     const X = x + Math.round(scene.cam.x) - OX, Y = y + Math.round(scene.cam.y) - OY - 4;
     return [(X / 8 + Y / 4) / 2, (Y / 4 - X / 8) / 2];
   };
+  // la barre d'aménagement, en bas, sous le pouce : une rangée d'onglets, puis les outils de
+  // l'onglet choisi, sur autant de lignes qu'il faut, et « Terminer » toujours au bout, à droite
+  const ONGLETS_AMENAGER = [
+    ["poser", "Poser", ["plante", ...Object.keys(OBJETS).filter((id) => id !== "plante")]],
+    ["peindre", "Peindre", Object.keys(PINCEAUX)],
+    ["retoucher", "Retoucher", ["deplacer", "gomme"]],
+    ["batiments", "Bâtiments", ["bouger", "tourner"]],
+  ];
   function barreAmenager() {
     const a = scene.amenager;
+    if (!a.onglet) a.onglet = (ONGLETS_AMENAGER.find((o) => o[2].includes(a.outil)) || ONGLETS_AMENAGER[0])[0];
     const barre = H.el("div.outils-ferme");
     const outil = (id, nom) => H.el("button.bouton.petit" + (a.outil === id ? ".actif" : ""), { type: "button", onclick: () => { a.outil = id; majBarre(); } }, nom);
     const plante = a.plante && H.d.plante(a.plante);
-    barre.append(
-      H.el("div.pastilles", null,
-        H.el("button.bouton.petit" + (a.outil === "plante" ? ".actif" : ""), {
-          type: "button",
-          onclick: () => H.choisirPlantes(a.plante ? [a.plante] : [], (ids) => { a.plante = ids[0] || a.plante; a.outil = "plante"; majBarre(); }, "Quelle plante poser ?", { un: true }),
-        }, plante ? "Plante : " + plante.nom : "Choisir une plante"),
-        ...Object.entries(OBJETS).filter(([id]) => id !== "plante").map(([id, nom]) => outil(id, nom))),
-      H.el("div.pastilles", null, ...Object.entries(PINCEAUX).map(([id, nom]) => outil(id, nom))),
-      H.el("div.pastilles", null,
-        H.el("span.titre-outils-ferme", null, "Bâtiments et arbres :"),
-        outil("bouger", "Déplacer"),
-        outil("tourner", "Tourner"),
-        H.el("button.bouton.petit", { type: "button", onclick: () => { H.confirmer("Remettre tous les bâtiments et les arbres à leur place d’origine ?").then((ok) => { if (ok) { revenirOrigine(); } }); } }, "Ferme d’origine")),
-      H.el("div.pastilles", null,
-        outil("deplacer", "Déplacer"),
-        outil("gomme", "Gomme"),
-        H.el("button.bouton.petit", { type: "button", onclick() {
-          const id = a.poses.pop();
-          const e = id && ((H.jeu.ferme || {}).elements || {})[id];
-          if (!e) return H.toast("Rien à annuler");
-          enregistrer(Object.assign({}, e, { supprime: true }));
-          peindreSol(); peindreSol2();
-        } }, "Annuler le dernier"),
-        H.el("button.bouton.petit.terminer", { type: "button", onclick: () => basculerAmenager(false) }, "Terminer"))
-    );
+    const onglets = H.el("div.onglets-amenager", null,
+      ...ONGLETS_AMENAGER.map(([id, nom, outils]) => H.el("button.onglet-amenager" + (a.onglet === id ? ".actif" : ""), {
+        type: "button",
+        onclick: () => { a.onglet = id; if (!outils.includes(a.outil) && id !== "poser") a.outil = outils[0]; majBarre(); },
+      }, nom)));
+    let outils;
+    if (a.onglet === "poser") outils = [
+      H.el("button.bouton.petit" + (a.outil === "plante" ? ".actif" : ""), {
+        type: "button",
+        onclick: () => H.choisirPlantes(a.plante ? [a.plante] : [], (ids) => { a.plante = ids[0] || a.plante; a.outil = "plante"; majBarre(); }, "Quelle plante poser ?", { un: true }),
+      }, plante ? "Plante : " + plante.nom : "Choisir une plante"),
+      ...Object.entries(OBJETS).filter(([id]) => id !== "plante").map(([id, nom]) => outil(id, nom))];
+    else if (a.onglet === "peindre") outils = Object.entries(PINCEAUX).map(([id, nom]) => outil(id, nom));
+    else if (a.onglet === "retoucher") outils = [
+      outil("deplacer", "Déplacer"),
+      outil("gomme", "Gomme"),
+      H.el("button.bouton.petit", { type: "button", onclick() {
+        const id = a.poses.pop();
+        const e = id && ((H.jeu.ferme || {}).elements || {})[id];
+        if (!e) return H.toast("Rien à annuler");
+        enregistrer(Object.assign({}, e, { supprime: true }));
+        peindreSol(); peindreSol2();
+      } }, "Annuler le dernier")];
+    else outils = [
+      outil("bouger", "Déplacer"),
+      outil("tourner", "Tourner"),
+      H.el("button.bouton.petit", { type: "button", onclick: () => { H.confirmer("Remettre tous les bâtiments et les arbres à leur place d’origine ?").then((ok) => { if (ok) { revenirOrigine(); } }); } }, "Ferme d’origine")];
+    barre.append(onglets, H.el("div.pastilles", null, ...outils, H.el("button.bouton.petit.terminer", { type: "button", onclick: () => basculerAmenager(false) }, "Terminer")));
     return barre;
   }
   function majBarre() {

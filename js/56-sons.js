@@ -457,12 +457,14 @@
     src.start(t, Math.random() * 0.9);
     src.stop(t + 0.12);
   }
+  // (on l'entend seulement quand on voit le feu : pas pendant le dodo, où le poêle est dessiné éteint)
   function majFeu() {
-    const oui = !!(actif() && DEDANS.includes(document.documentElement.dataset.vue) && H.cheminee && H.cheminee.feuActif());
+    const oui = !!(actif() && document.documentElement.dataset.vue === "maison" && H.cheminee && H.cheminee.feuActif());
     if (oui && !crepite && contexte()) crepite = setInterval(craquement, 80);
     else if (!oui && crepite) { clearInterval(crepite); crepite = null; }
   }
   window.addEventListener("hashchange", () => setTimeout(majFeu, 60));
+  H.sur("feu", () => setTimeout(majFeu, 0));
   document.addEventListener("pointerdown", () => setTimeout(majFeu, 60));
   setInterval(majFeu, 5000);
 

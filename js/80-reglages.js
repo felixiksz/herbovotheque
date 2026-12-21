@@ -556,6 +556,26 @@
           },
         }),
         " Voir dès maintenant le jardin de Lóló et Mémé sur cet appareil (la surprise du 24 février)."),
+      H.el("label.case", null,
+        H.el("input", {
+          type: "checkbox",
+          checked: !!H.local.nuitLibre,
+          onchange: async (e) => {
+            const oui = e.target.checked, note = e.target.parentNode.nextElementSibling;
+            e.target.disabled = true;
+            try {
+              await H.synchro.reglerPartage("nuitLibre", oui);
+              await H.d.majLocal((l) => { if (oui) l.nuitLibre = true; else delete l.nuitLibre; });
+              note.textContent = oui ? H.fixe("C’est noté : ƟvƟ pourra réviser et jardiner la nuit, dès la prochaine synchronisation de ses appareils.") : H.fixe("C’est noté : la nuit redevient calme, de 22 h à 6 h.");
+            } catch (err) {
+              e.target.checked = !oui;
+              note.textContent = "Pas de connexion avec GitHub (" + err.message + ")";
+            }
+            e.target.disabled = false;
+          },
+        }),
+        H.fixe(" Laisser ƟvƟ jouer la nuit : réviser et jardiner aussi entre 22 h et 6 h.")),
+      H.el("p.discret", null, ""),
       H.el("h3", null, "Les accès"),
       H.el("p.discret", null, "Chaque personne reçoit son propre jeton à accès fin (sur github.com : Settings, Developer settings, Fine-grained tokens, limité au dépôt herbovotheque, « Contents » en lecture et écriture). Ajoute-le ici avec son rôle avant de le donner. Seule son empreinte est gardée, chiffrée."),
       liste,

@@ -89,7 +89,7 @@
     froid: () => { const tp = cheminee.temperature(); return tp != null && tp < FROID; },
     bois: () => (H.jeu.cheminee || {}).bois || 0,
     feuActif: () => { const f = (H.jeu.cheminee || {}).feu; return !!f && H.maintenant() - f < FEU_DUREE; },
-    majJeu(fn) { H.jeu.cheminee = Object.assign({ bois: 0, feu: 0 }, H.jeu.cheminee); fn(H.jeu.cheminee); H.d.changer("jeu"); },
+    majJeu(fn) { H.jeu.cheminee = Object.assign({ bois: 0, feu: 0 }, H.jeu.cheminee); fn(H.jeu.cheminee); H.d.changer("jeu"); H.emettre("feu"); },
     // sur la ferme, à côté de la maison
     async prendreBois() {
       if (!cheminee.froid()) return H.dialogue.dire([{ qui: "luigi", texte: "Il fait " + (cheminee.temperature() != null ? cheminee.temperature() + " °C" : "doux") + " : pas besoin de bois pour l’instant." }]);
@@ -1914,11 +1914,13 @@
       bloc(ctx, x, y, l + 1, 4, 1, PIN.l);
       tiroir(ctx, x, y, l, h1);
     }
-    // son garde-corps : une planche pleine à hauteur de main, qui suit la volée, sur deux poteaux
-    ctx.beginPath(); ctx.moveTo(xp, mi - 22); ctx.lineTo(xd, haut - 22); ctx.lineTo(xd, haut - 34); ctx.lineTo(xp, mi - 34); ctx.closePath();
+    // son garde-corps : une planche pleine à hauteur de nombril (environ 90 cm au-dessus des
+    // marches), qui suit la volée, sur son poteau
+    const RH = 92, RE = 10;
+    ctx.beginPath(); ctx.moveTo(xp, mi - RH + RE); ctx.lineTo(xd, haut - RH + RE); ctx.lineTo(xd, haut - RH); ctx.lineTo(xp, mi - RH); ctx.closePath();
     ctx.fillStyle = PIN.b; ctx.fill(); ctx.stroke();
-    ctx.save(); ctx.clip(); fil(ctx, xp, haut - 34, xd - xp, mi - haut, false, bas * 0.3); ctx.restore();
-    blocBois(ctx, xd - 4, haut - 34, 5, 34, 1, true, bas * 0.2);
+    ctx.save(); ctx.clip(); fil(ctx, xp, haut - RH, xd - xp, mi - haut + RE, false, bas * 0.3); ctx.restore();
+    blocBois(ctx, xd - 4, haut - RH, 5, RH, 1, true, bas * 0.2);
     // le palier, contre le mur, plein jusqu'en bas
     blocBois(ctx, 0, mi, xp + 2, bas - mi, 1, true, bas + 5);
     bloc(ctx, 0, mi, xp + 2, 4, 1, PIN.l);
@@ -1929,11 +1931,11 @@
       bloc(ctx, x - 1, y, l + 2, 4, 1, PIN.l);
       tiroir(ctx, x, y, l, h1);
     }
-    // la rampe de la volée du bas : une planche pleine à hauteur de main, sur son poteau
-    ctx.beginPath(); ctx.moveTo(xd + 2, bas - 22); ctx.lineTo(xp, mi - 22); ctx.lineTo(xp, mi - 34); ctx.lineTo(xd + 2, bas - 34); ctx.closePath();
+    // la rampe de la volée du bas : la même planche à hauteur de nombril, sur son poteau
+    ctx.beginPath(); ctx.moveTo(xd + 2, bas - RH + RE); ctx.lineTo(xp, mi - RH + RE); ctx.lineTo(xp, mi - RH); ctx.lineTo(xd + 2, bas - RH); ctx.closePath();
     ctx.fillStyle = PIN.b; ctx.fill(); ctx.stroke();
-    ctx.save(); ctx.clip(); fil(ctx, xp, mi - 34, xd - xp + 2, bas - mi, false, bas * 0.7); ctx.restore();
-    blocBois(ctx, xd, bas - 34, 5, 34, 1, true, bas * 0.4);
+    ctx.save(); ctx.clip(); fil(ctx, xp, mi - RH, xd - xp + 2, bas - mi + RE, false, bas * 0.7); ctx.restore();
+    blocBois(ctx, xd, bas - RH, 5, RH, 1, true, bas * 0.4);
   }
   // le tiroir caché dans une marche, avec son petit bouton
   function tiroir(ctx, x, y, l, h1) {

@@ -343,13 +343,19 @@ a.carte-ile:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px;
 :root[data-vue="balade"] .actions-balade .fin-balade { display: flex; gap: 6px; margin: 0; }
 :root[data-vue="village"] #vue { min-height: 100vh; display: grid; align-content: center; }
 
-/* Aménager : une fine bande d'une ligne en bas de la ferme, qui défile de côté, pour ne rien cacher */
+/* Aménager : en bas, sous le pouce, une rangée d'onglets, puis les outils de l'onglet choisi, qui
+   passent à la ligne au lieu de défiler de côté ; « Terminer » toujours au bout, à droite */
 :root[data-vue="village"] .outils-ferme {
-  display: flex; flex-wrap: nowrap; align-items: center; gap: 0 2px;
-  overflow-x: auto; scrollbar-width: thin; padding: 2px 8px; right: auto; max-width: calc(100% - 36px);
+  display: grid; gap: 6px; padding: 6px 10px 8px;
+  left: 18px; right: 18px; max-width: 620px; margin: 0 auto;
 }
-:root[data-vue="village"] .outils-ferme .pastilles { display: flex; flex-wrap: nowrap; gap: 0 2px; margin: 0; }
-:root[data-vue="village"] .outils-ferme .pastilles + .pastilles { border-left: 2px solid rgba(243, 240, 220, 0.3); padding-left: 6px; margin-left: 4px; }
+.onglets-amenager { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 0 2px 4px; border-bottom: 1px solid rgba(243, 240, 220, 0.25); }
+.onglet-amenager { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0 1px 1px; margin-bottom: -5px; cursor: pointer;
+  font: 1.25rem/1.2 var(--menu-police); color: var(--menu-trait); letter-spacing: 0.02em; white-space: nowrap; }
+.onglet-amenager.actif, .onglet-amenager:hover, .onglet-amenager:focus-visible { color: var(--menu-choix); outline: none; }
+.onglet-amenager.actif { border-bottom-color: var(--menu-choix); }
+:root[data-vue="village"] .outils-ferme .pastilles .terminer { margin-left: auto; }
+:root[data-vue="village"] .outils-ferme .pastilles { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0; }
 :root[data-vue="village"] .outils-ferme .bouton { white-space: nowrap; }
 
 /* la nuit : une seule boîte de choix, façon Zelda, sur l'encre */

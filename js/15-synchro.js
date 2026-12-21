@@ -195,6 +195,9 @@
       l.empreinte = emp;
       l.role = u ? u.role : null;
       l.nomAcces = u ? u.nom : null;
+      // (les réglages que Mesi choisit pour toutes les parties, comme jouer la nuit)
+      if (acces && acces.reglages && acces.reglages.nuitLibre) l.nuitLibre = true;
+      else delete l.nuitLibre;
     });
     return { acces, utilisateur: u || null };
   }
@@ -347,6 +350,23 @@
         const parent = await tete();
         const acces = (await lireDistant("acces", parent)) || { utilisateurs: {} };
         fn(acces.utilisateurs);
+        acces.modifieLe = H.maintenant();
+        try {
+          await ecrireDistant({ acces }, parent);
+          return;
+        } catch (e) {
+          if (!e.conflit) throw e;
+        }
+      }
+      throw new Error("conflit");
+    },
+    // pour Mesi : un réglage partagé par toutes les parties (lu par chaque appareil à la synchro)
+    async reglerPartage(cle, valeur) {
+      if (role() !== "mesi") throw new Error("réservé à Mesi");
+      for (let essai = 0; essai < 4; essai++) {
+        const parent = await tete();
+        const acces = (await lireDistant("acces", parent)) || { utilisateurs: {} };
+        acces.reglages = Object.assign({}, acces.reglages, { [cle]: valeur });
         acces.modifieLe = H.maintenant();
         try {
           await ecrireDistant({ acces }, parent);
