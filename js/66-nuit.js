@@ -1519,7 +1519,8 @@
     g.restore();
     // par le velux, la lumière tombe sur le lit (les oreillers, la couverture) et le plancher
     g.save();
-    g.beginPath(); g.rect(160, -130, 290, 126); g.clip();
+    // (sauf sur l'abat-jour de la lampe de chevet : au soleil, on la croirait allumée)
+    g.beginPath(); g.rect(160, -130, 290, 126); g.rect(CHEVET.x - 24, CHEVET.y - 16, 48, 30); g.clip("evenodd");
     const dv = pente * 60 * long, { x0, x1, prof } = VELUX;
     const q = [[x0 + dv - 6, -104], [x1 + dv + 6, -112], [x1 + dv + 10, -6], [x0 + dv - 10, -6]];
     g.beginPath(); q.forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
