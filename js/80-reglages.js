@@ -159,6 +159,14 @@
           }, t)
         )
       ),
+      H.el("h3", null, "Les planètes"),
+      H.el("label.case", null,
+        H.el("input", {
+          type: "checkbox",
+          checked: !!H.jeu.planetes,
+          onchange: (e) => { if (e.target.checked) H.jeu.planetes = true; else delete H.jeu.planetes; H.d.changer("jeu"); },
+        }),
+        " Voir sur la ferme la position des sept planètes traditionnelles dans le zodiaque, au degré près, avec leurs symboles."),
       H.el("h3", null, "Les gros pixels"),
       H.el("p.discret", null, "Plus fins, on voit plus de détails ; plus gros, l’image ressemble davantage à un vieux jeu (et le téléphone travaille moins)."),
       H.el("div.pastilles", null,

@@ -1745,6 +1745,9 @@
     const lune = (jour ? "" : H.ciel.nomPhase(e.lune.phase) + " · ") + (jour ? "Soleil" : "Lune") + " en " + z.signe + " " + z.degre + "°";
     scene.heureMeteo.textContent = [m && m.temperature != null ? m.temperature + " °C" : null, m && m.humidite != null ? m.humidite + " % d’humidité" : null,
       m && m.libelle ? m.libelle.toLowerCase() : null, lune, lieu].concat(H.anniversaires ? H.anniversaires.rappel() : []).filter(Boolean).join(" · ");
+    // (si ƟvƟ l'a choisi : les sept planètes traditionnelles, au degré près, avec leurs symboles)
+    if (H.jeu.planetes) scene.heureMeteo.appendChild(H.el("span.planetes-ligne", { title: H.ciel.planetesZodiaque().map((p) => p.nom + " en " + p.signe + " " + p.degre + "°" + (p.retro ? ", rétrograde" : "")).join(" · ") },
+      H.ciel.planetesZodiaque().map((p) => p.sym + "\u00a0" + p.degre + "°\u00a0" + p.symSigne + (p.retro ? "\u00a0℞" : "")).join("   ")));
   }
   H.sur("meteo", majHeureMeteo);
 

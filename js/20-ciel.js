@@ -242,8 +242,34 @@
     return liste;
   }
 
+  // Les sept planètes traditionnelles dans le zodiaque (tropical) : longitude écliptique géocentrique
+  // de la date, signe, degré dans le signe, et ℞ quand la planète rétrograde. Les symboles en
+  // version texte (\uFE0E), jamais en émoji.
+  const T_ = "\uFE0E";
+  const SYMBOLES_SIGNES = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+  function longitudePlanete(P, d) {
+    const T = d / 36525, terre = heliocentre(PLANETES[2], T), h = heliocentre(P, T);
+    // (précession depuis J2000, pour passer à l'écliptique de la date)
+    return (atan2(h[1] - terre[1], h[0] - terre[0]) / rad + 1.3969713 * T + 720) % 360;
+  }
+  function planetesZodiaque(date) {
+    date = date || new Date();
+    const d = enJours(date), demain = new Date(date.valueOf() + jourMs);
+    const ligne = (sym, nom, l, l2) => {
+      const z = dansLeSigne(l), retro = l2 != null && ((l2 - l + 540) % 360) - 180 < 0;
+      return { sym: sym + T_, nom, signe: z.signe, symSigne: SYMBOLES_SIGNES[Math.floor(z.longitude / 30)] + T_, degre: z.degre, retro };
+    };
+    const P = (nom) => PLANETES.find((x) => x[0] === nom);
+    return [
+      ligne("☉", "Soleil", signeSoleil(date).longitude),
+      ligne("☽", "Lune", signeLune(date).longitude),
+      ...[["☿", "Mercure"], ["♀", "Vénus"], ["♂", "Mars"], ["♃", "Jupiter"], ["♄", "Saturne"]].map(([s, n]) => ligne(s, n, longitudePlanete(P(n), d), longitudePlanete(P(n), d + 1))),
+    ];
+  }
+
   H.ciel = {
     cielEtoile,
+    planetesZodiaque,
     positionSoleil,
     positionLune,
     eclairageLune,
