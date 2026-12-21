@@ -1746,8 +1746,9 @@
     scene.heureMeteo.textContent = [m && m.temperature != null ? m.temperature + " °C" : null, m && m.humidite != null ? m.humidite + " % d’humidité" : null,
       m && m.libelle ? m.libelle.toLowerCase() : null, lune, lieu].concat(H.anniversaires ? H.anniversaires.rappel() : []).filter(Boolean).join(" · ");
     // (si ƟvƟ l'a choisi : les sept planètes traditionnelles, au degré près, avec leurs symboles)
-    if (H.jeu.planetes) scene.heureMeteo.appendChild(H.el("span.planetes-ligne", { title: H.ciel.planetesZodiaque().map((p) => p.nom + " en " + p.signe + " " + p.degre + "°" + (p.retro ? ", rétrograde" : "")).join(" · ") },
-      H.ciel.planetesZodiaque().map((p) => p.sym + "\u00a0" + p.degre + "°\u00a0" + p.symSigne + (p.retro ? "\u00a0℞" : "")).join("   ")));
+    if (H.jeu.planetes) scene.heureMeteo.appendChild(H.el("span.planetes-ligne", null,
+      H.ciel.planetesZodiaque().map((p) => H.el("span.planete", { title: p.nom + " en " + p.signe + " " + p.degre + "°" + (p.retro ? ", rétrograde" : "") },
+        H.el("span.sym", null, p.sym, p.retro ? H.el("small.retro", null, "℞") : null), H.el("span.pos", null, p.degre + "°" + p.symSigne)))));
   }
   H.sur("meteo", majHeureMeteo);
 
