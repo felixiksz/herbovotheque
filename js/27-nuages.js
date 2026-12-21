@@ -15,7 +15,8 @@
     // (sous la pluie : plus lourds, bleu ardoise ; sous l'orage : indigo et violet ; jamais de gris)
     pluie: { haut: ["#8a94c4", "#8e96c6", "#8690c0", "#9098c8"], milieu: ["#6a72aa", "#6e74ac", "#6870a6", "#7076ae"], ombre: ["#4c5288", "#50568a", "#4a5084", "#52588c"] },
     orage: { haut: ["#7a72b0", "#7e76b4", "#7670ac", "#8078b6"], milieu: ["#56508e", "#5a5492", "#544e8a", "#5c5694"], ombre: ["#38326a", "#3c366e", "#363066", "#3e3870"] },
-    nuitCouvert: { haut: ["#5a5e96", "#5e6298", "#585c92", "#60649a"], milieu: ["#444880", "#484c84", "#42467e", "#4a4e86"], ombre: ["#2e3266", "#32366a", "#2c3064", "#34386c"] },
+    // (la nuit sous un ciel couvert : indigo et violet, le haut à peine éclairé de mauve)
+    nuitCouvert: { haut: ["#6a5aa8", "#6e5eac", "#6658a4", "#7262ae"], milieu: ["#4a3f8e", "#4e4292", "#463c8a", "#524496"], ombre: ["#2e2a6e", "#322c72", "#2a286a", "#362e76"] },
   };
   const hasard = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const sprites = new Map();

@@ -17,7 +17,6 @@
     "Quand il pleut vraiment à Marseille, la pluie arrose tes jardins toute seule. Hiii, pratique !",
     "Un jardin « croquis » sert à dessiner un vrai projet à l’échelle, sans ressources. Tu peux en exporter la liste des plantes et l’image.",
     "Pailler garde l’eau deux semaines, le purin fortifie la plante, et un rayon de soleil la fait pousser d’un coup.",
-    "Tu peux dessiner toi-même le modèle d’une plante, de côté, de dessus et de face : « Dessiner son modèle », dans sa fiche.",
     "Le placard à synergies garde tes mélanges. Le rôle de chaque plante peut même devenir une flashcarte.",
     "Pour les bâtons de médecine chinoise, appelle Mesi : la MTC, c’est son grand bâton, surtout sur les plantes de ton jardin.",
     "En voyage ? Dans les Réglages, tu peux changer de lieu : le ciel, les saisons et la météo suivront.",
@@ -360,7 +359,6 @@
         { ouvrir: "Rubriques des fiches", t: "Les rubriques des fiches : texte court, texte long, choix dans une liste, mois de l’année… Chaque rubrique que tu ajoutes apparaît sur toutes les fiches." },
         { ouvrir: "Préparations", t: "Les préparations : sirop, baume, macérat… Tu inventes les tiennes, avec la forme du contenant : bocal, flacon ambré, compte-gouttes, petit tube." },
         { fermer: true, ouvrir: "css:a.bocal", montrer: ["css:.crayon-nom", "css:.crayon-photo"], t: "Dans une fiche : le crayon à côté du nom pour la renommer, « Changer » pour la photo (une à toi, ou une photo libre), les crayons des rubriques pour remplir, et l’étoile pour les favoris." },
-        { montrer: "Dessiner son modèle", t: "Et « Dessiner son modèle » : tu dessines la plante toi-même, pixel par pixel, de face, de côté et de dessus. Coche « Montrer mon dessin dans les jardins », et c’est ton dessin qui pousse !" },
       ] },
       { lieu: "cartes", lignes: [
         { t: "Les flashcartes ! Chaque bonne réponse rapporte des ressources pour les jardins. Et toutes les quinze cartes… une crêpe au chocolat fondu !" },

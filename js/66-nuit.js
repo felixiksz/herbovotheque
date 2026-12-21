@@ -455,16 +455,6 @@
       }
       if (etat.lune.alt > -2) lunePlate(ctx, Math.min(R.x1 - 60, LARGE + 150), Math.max(R.y0 + 64, -330), 14, etat.lune.phase);
     }
-    // les nuages, plus nombreux quand le ciel est couvert ; ils passent aussi derrière le velux
-    const m = H.ciel.meteo || {}, couvert = m.nuages != null ? m.nuages / 100 : 0.3;
-    const n = Math.round(2 + couvert * 6), large = R.x1 - R.x0 + 240;
-    ctx.fillStyle = moment === "jour" ? "#f3f0dc" : moment === "soir" ? "rgba(255,179,168,0.75)" : "rgba(58,58,168," + (0.25 + couvert * 0.5).toFixed(2) + ")";
-    for (let i = 0; i < n; i++) {
-      const l = 46 + hsh(i, 3) * 50, y = -350 + i * (240 / n) + hsh(i, 9) * 20;
-      const x = R.x0 - 120 + ((t * (0.004 + hsh(i, 5) * 0.006) + hsh(i, 1) * large) % large);
-      arrondi(ctx, x, y, l, 12, 6); ctx.fill();
-      arrondi(ctx, x + l * 0.22, y - 8, l * 0.5, 13, 6.5); ctx.fill();
-    }
     // Le paysage, comme si on coupait l'île de la ferme en deux, droit à travers la maison, et
     // qu'on regardait depuis la serre : au loin la mer, les calanques et les montagnes ; derrière,
     // l'araucaria, le labo et la boîte aux lettres à gauche, la roulotte jaune à droite ; tout près,
@@ -475,6 +465,23 @@
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pa.toile, pa.x0, pa.y0, pa.toile.width * p, pa.toile.height * p);
+    ctx.restore();
+    // les nuages peints du jeu (voir 27-nuages.js), aux couleurs du moment et de la météo, autant
+    // que dans le vrai ciel : quelques-uns par beau temps, une couche serrée quand c'est couvert (la
+    // nuit aussi : bleu nuit et indigo, le haut éclairé de lilas) ; ils passent dans la bande de ciel, devant la crête la plus lointaine
+    const m = H.ciel.meteo || {}, couvert = m.nuages != null ? m.nuages / 100 : 0.3;
+    const type = H.pluieMagique && H.pluieMagique() ? "pluie" : m.type;
+    const alt = etat.soleil && etat.soleil.alt != null ? etat.soleil.alt : moment === "jour" ? 30 : -10;
+    const teinte = H.nuages.moment(alt, couvert > 0.7, type);
+    const n = type === "pluie" || type === "orage" || type === "neige" ? 26 : Math.round(2 + couvert * (couvert > 0.7 ? 26 : 14)), large = R.x1 - R.x0 + 400;
+    const haut0 = Math.min(R.y0, -400), ciel0 = R.y0 + 4, ciel1 = haut0 + (SOL_DEHORS - haut0) * 0.07 + 30;
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    for (let i = 0; i < n; i++) {
+      const sp = H.nuages.sprite(couvert > 0.7 ? 22 + (i % 3) * 8 : 16 + (i % 3) * 7, 1, teinte, i * 7 + 3), w = sp.width * p, h = sp.height * p;
+      const y = ciel0 + (((i * 5) % 11) / 11) * Math.max(40, ciel1 - ciel0) - h * 0.35;
+      const x = R.x0 - 200 + ((t * (0.004 + hsh(i, 5) * 0.006) + hsh(i, 1) * large) % large);
+      ctx.drawImage(sp, Math.round(x / p) * p, Math.round(y / p) * p, w, h);
+    }
     ctx.restore();
     // de temps en temps, un ver de terre creuse sa galerie dans la terre de l'île
     const g0 = Math.max(R.x0, PAYS.ile.g + 40), g1 = Math.min(R.x1, PAYS.ile.d - 40);
@@ -821,8 +828,64 @@
         });
       }
     }
-    // l'île : l'herbe en touffes, la terre rouge, la terre et ses cailloux, la roche en pavés, les bords
+    // l'île : l'herbe en touffes, la terre rouge, la terre et ses cailloux, puis le sous-sol des
+    // calanques, comme dans la roche du massif : sous la terre rouge (l'argile qui reste quand le
+    // calcaire se dissout), un sol brun plein de cailloux ; puis le calcaire fissuré en blocs, l'argile
+    // rouge descendue dans les fentes ; puis le grand calcaire blanc (l'urgonien) en bancs épais
+    // presque horizontaux, coupés de diaclases, creusé de grottes karstiques avec leurs stalactites et,
+    // tout au fond de la plus grande, l'eau d'une rivière souterraine ; tout en bas, les bancs plus
+    // fins et plus sombres des calcaires marneux. Les ombres restent bleues, jamais grises.
     const { g: IG, d: ID } = PAYS.ile, F = PAYS.fond;
+    const GROTTES = [];
+    for (let k = Math.floor(IG / 520); k * 520 < ID; k++) {
+      if (hsh(k, 61) > 0.55) continue;
+      GROTTES.push({ x: k * 520 + 120 + hsh(k, 62) * 280, y: SOL_DEHORS + 290 + hsh(k, 63) * 230, rx: 55 + hsh(k, 64) * 70, ry: 22 + hsh(k, 65) * 20, eau: hsh(k, 66) < 0.5 });
+    }
+    function strate(x, y, prof, h) {
+      const b2 = 70 + bruit2(x / 60, 0.5, 41) * 40, b3 = 175 + bruit2(x / 80, 1.5, 42) * 35, b4 = 600 + bruit2(x / 140, 2.5, 43) * 30 + x * 0.015;
+      // le sol brun et ses cailloux
+      if (prof < b2) return h < 0.18 ? "#4b3427" : h < 0.6 ? "#9a6a3c" : "#7a4520";
+      // le calcaire fissuré : des blocs, l'argile rouge dans les fentes (de moins en moins en descendant)
+      if (prof < b3) {
+        // (des fentes sinueuses, de deux réseaux qui se croisent : des blocs tous différents)
+        const prop = (prof - b2) / (b3 - b2), fente = 0.05 + (1 - prop) * 0.05;
+        const f1 = Math.abs(bruit2(x / 26, prof / 19, 73) - 0.5), f2 = Math.abs(bruit2(x / 41, prof / 13, 74) - 0.5);
+        if (f1 < fente || f2 < fente * 0.8) return h < 0.3 ? "#9a4a2a" : "#c96a3a";
+        if (f1 < fente * 1.9 || f2 < fente * 1.6) return "#c2cdec";
+        return h < 0.1 ? "#e9c99a" : "#efe6cf";
+      }
+      // les grottes, dans le grand calcaire
+      for (const G of GROTTES) {
+        const dx = (x - G.x) / G.rx, dy = (y - G.y) / G.ry, e = dx * dx + dy * dy;
+        if (e < 1.25 && prof < b4) {
+          const dent = hsh(Math.floor(x / 6), 81) < 0.4 ? 0.12 + hsh(Math.floor(x / 6), 82) * 0.25 : 0;
+          if (e < 1 && !(dy < 0 && e > 1 - dent)) {
+            if (G.eau && dy > 0.45) return h < 0.2 ? "#3a3aa8" : "#2f5bb0";
+            return h < 0.15 ? "#2a2c6a" : "#232a63";
+          }
+          if (e < 1.12) return "#8a98cc";
+        }
+      }
+      // le grand calcaire blanc, en bancs épais presque horizontaux, et ses diaclases
+      if (prof < b4) {
+        // (des bancs qui ondulent et s'amincissent par endroits ; des diaclases en biais, qui ne
+        // traversent pas tous les bancs)
+        const yy = prof - b3 - x * 0.03 + (bruit2(x / 90, prof / 200, 93) - 0.5) * 22, banc = Math.floor(yy / 46), f = yy - banc * 46;
+        if (f < 1.4) return "#8a98cc";
+        if (f < 4) return "#c2cdec";
+        const pj = 90 + hsh(banc, 91) * 90, xj = x + f * (hsh(banc, 94) - 0.5) * 0.8 + (bruit2(x / 20, prof / 9, 95) - 0.5) * 6;
+        const kj = Math.floor((xj + hsh(banc, 92) * 200) / pj), jx = (((xj + hsh(banc, 92) * 200) % pj) + pj) % pj;
+        if (hsh(kj, banc + 96) < 0.6) {
+          if (jx < 1.3) return "#8a98cc";
+          if (jx < 3.2) return "#d8d6ee";
+        }
+        return h < 0.05 ? "#e9c99a" : banc % 2 ? (h < 0.5 ? "#f3f0dc" : "#efe6cf") : h < 0.5 ? "#f6eedc" : "#f3ecd6";
+      }
+      // les calcaires marneux, en bancs fins qui alternent
+      const yy = prof - b4, banc = Math.floor(yy / 13), f = yy - banc * 13;
+      if (f < 1.3) return "#6c72b0";
+      return banc % 2 ? (h < 0.4 ? "#c9a86a" : "#d6b87c") : h < 0.4 ? "#9a7a56" : "#a88660";
+    }
     const bord = (x, y) => (x < (IG + ID) / 2 ? IG + (y - SOL_DEHORS) * 0.18 + hsh(Math.floor(y / 9), 5) * 6 : ID - (y - SOL_DEHORS) * 0.18 - hsh(Math.floor(y / 9), 6) * 6);
     for (let i = 0; i < W; i++) {
       const x = X(i), xi = i + i0;
@@ -836,8 +899,7 @@
         let c;
         if (prof < 2 * p) c = h < 0.2 ? "#2f6b35" : "#3f8a42";
         else if (prof < 18) c = h < 0.12 ? "#7a4520" : h < 0.45 ? "#e8714a" : h < 0.9 ? "#c96a3a" : "#9a6a3c";
-        // (de la terre jusqu'en bas, sans couche de roche)
-        else c = h < 0.18 ? "#4b3427" : h < 0.6 ? "#9a6a3c" : "#7a4520";
+        else c = strate(x, y, prof, h);
         pose(i, j, c);
       }
       // les touffes d'herbe au-dessus du sol
@@ -845,7 +907,7 @@
       for (let k = 1; k <= hT; k++) pose(i, js - k, k === hT ? (hsh(xi, 33) < 0.5 ? "#9cc77a" : "#6cbd5c") : "#4aa63e");
     }
     // les cailloux dans la terre, avec leur reflet et leur ombre
-    for (let ci = Math.floor(Math.max(R.x0, IG) / 30); ci * 30 < Math.min(R.x1, ID); ci++) for (let cj = 0; cj < 6; cj++) {
+    for (let ci = Math.floor(Math.max(R.x0, IG) / 30); ci * 30 < Math.min(R.x1, ID); ci++) for (let cj = 0; cj < 4; cj++) {
       if (hsh(ci, cj + 49) > 0.6) continue;
       if (hsh(ci, cj + 50) > 0.45) continue;
       const cx = ci * 30 + hsh(ci, cj + 51) * 30, cy = SOL_DEHORS + 24 + cj * 16 + hsh(ci, cj + 52) * 10, rr = 4 + hsh(ci, cj + 53) * 5;
@@ -1027,11 +1089,16 @@
   }
 
   // Quand il pleut vraiment (ou que Lóló fait tomber sa pluie de joie), on le voit dehors tout
-  // autour de la maison : un voile gris, et des gouttes en gros pixels qui tombent en biais.
+  // autour de la maison : un voile, et des gouttes en gros pixels qui tombent en biais ; quand il
+  // neige, des flocons qui descendent lentement en se balançant. Rien ne tombe sous le sol (là, on
+  // voit la terre coupée de l'île).
   function pluieDehors(ctx, t, R, p, moment) {
     const m = H.ciel.meteo || {};
-    if (!((H.pluieMagique && H.pluieMagique()) || m.type === "pluie" || m.type === "orage")) return;
-    const L = R.x1 - R.x0, Hh = R.y1 - R.y0, fort = m.type === "orage" ? 1.6 : 1;
+    const neige = m.type === "neige" && !(H.pluieMagique && H.pluieMagique());
+    if (!((H.pluieMagique && H.pluieMagique()) || m.type === "pluie" || m.type === "orage" || neige)) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(R.x0, R.y0, R.x1 - R.x0, SOL_DEHORS - R.y0); ctx.clip();
+    if (neige) { neigeDehors(ctx, t, R, p, moment); ctx.restore(); return; }
+    const L = R.x1 - R.x0, Hh = SOL_DEHORS - R.y0, fort = m.type === "orage" ? 1.6 : 1;
     ctx.fillStyle = moment === "jour" ? "rgba(96,108,130,0.12)" : "rgba(20,22,50,0.18)";
     ctx.fillRect(R.x0, R.y0, L, Hh);
     ctx.fillStyle = moment === "jour" ? "rgba(214,236,248,0.75)" : "rgba(150,170,220,0.55)";
@@ -1040,6 +1107,22 @@
       const v = (0.55 + hsh(k, 7) * 0.35) * fort, y0 = (hsh(k, 3) * Hh + t * v) % (Hh + 40), x = R.x0 + ((hsh(k, 5) * (L + 80) - y0 * 0.22) % (L + 80) + L + 80) % (L + 80) - 40;
       const y = R.y0 + y0 - 20;
       for (let s = 0; s < 4; s++) ctx.fillRect(cale(x - s * p * 0.25), cale(y + s * p), p, p);
+    }
+    ctx.restore();
+  }
+  // la neige : un léger voile clair, et des flocons d'un gros pixel (quelques-uns de deux), lents,
+  // qui se balancent chacun à son rythme
+  function neigeDehors(ctx, t, R, p, moment) {
+    const L = R.x1 - R.x0, Hh = SOL_DEHORS - R.y0, cale = (v) => Math.round(v / p) * p;
+    ctx.fillStyle = moment === "jour" ? "rgba(236,240,255,0.10)" : "rgba(60,64,140,0.12)";
+    ctx.fillRect(R.x0, R.y0, L, Hh);
+    ctx.fillStyle = moment === "jour" ? "rgba(255,252,246,0.95)" : "rgba(226,230,255,0.85)";
+    const n = Math.max(40, Math.round((700 * L * Hh) / 1.6e6));
+    for (let k = 0; k < n; k++) {
+      const v = 0.035 + hsh(k, 7) * 0.035, y0 = (hsh(k, 3) * (Hh + 40) + t * v) % (Hh + 40);
+      const x = R.x0 + ((hsh(k, 5) * (L + 60) + Math.sin(t / (700 + hsh(k, 9) * 600) + k) * 10 * p) % (L + 60) + L + 60) % (L + 60) - 30;
+      const g = hsh(k, 11) < 0.25 ? 2 : 1;
+      ctx.fillRect(cale(x), cale(R.y0 + y0 - 20), p * g, p * g);
     }
   }
 
