@@ -842,7 +842,7 @@
       GROTTES.push({ x: k * 520 + 120 + hsh(k, 62) * 280, y: SOL_DEHORS + 330 + hsh(k, 63) * 200, rx: 55 + hsh(k, 64) * 70, ry: 22 + hsh(k, 65) * 20, eau: hsh(k, 66) < 0.5 });
     }
     // (la terre rouge, avec ses nuances sombres : des zones plus foncées, et le grain)
-    const ROUGE = ["#5e1e10", "#6e2412", "#7a2a16", "#8f3218", "#a3361a", "#b8401e", "#c94a24", "#d2582c"];
+    const ROUGE = ["#661018", "#7a1418", "#8c1c18", "#9c261a", "#a8301a", "#b8401e", "#c94a24", "#d2582c"];
     const terreRouge = (x, prof, h) => {
       const t = bruit2(x / 26, prof / 16, 44) * 0.5 + bruit2(x / 7, prof / 6, 45) * 0.3 + h * 0.2;
       return ROUGE[Math.max(0, Math.min(7, Math.floor((t - 0.02) * 10)))];
@@ -927,7 +927,7 @@
         const prof = y - SOL_DEHORS, h = hsh(xi, j + j0);
         let c;
         if (prof < 2 * p) c = h < 0.2 ? "#2f6b35" : "#3f8a42";
-        else if (prof < 14) c = h < 0.15 ? "#7a2a16" : h < 0.6 ? "#a3361a" : "#8a3a20";
+        else if (prof < 14) c = h < 0.15 ? "#7a1418" : h < 0.6 ? "#a8301a" : "#8c1c18";
         else c = strate(x, y, prof, h);
         pose(i, j, c);
       }
