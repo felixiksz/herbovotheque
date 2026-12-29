@@ -468,10 +468,30 @@
   const visiteCarnet = () => visite(etapesCarnet().map((e) => Object.assign({}, e, { lignes: e.lignes.concat({ t: "Voilà pour le carnet ! Hiii ! Tu peux me redemander quand tu veux, depuis l’accueil du carnet." }) })));
   // au tout premier lancement, sur la ferme : Lóló propose la visite (une seule fois)
   function proposerVisite() {
-    if (!H.local || H.local.visiteProposee || visiteEnCours || H.$(".dialogue")) return;
+    if (!H.local || visiteEnCours || H.$(".dialogue")) return;
+    if (H.local.visiteProposee) return rappelRelier();
     H.d.majLocal((l) => (l.visiteProposee = true));
     H.dialogue.dire([{ qui: "lolo", texte: "Hiii ! Bienvenue ! Moi c’est Lóló, et voici Mémé. Je te fais visiter ?", choix: [{ valeur: "oui", libelle: "Oui, visite !" }, { valeur: null, libelle: "Plus tard" }] }])
       .then((r) => (r ? visite() : H.dialogue.dire([{ qui: "lolo", texte: "D’accord ! Quand tu veux, clique sur moi à la ferme, ou va dans les réglages." }])));
+  }
+
+  // tant que l'appareil n'est pas relié, Lóló le rappelle en arrivant sur la ferme (une fois par
+  // jour) : sans ça, les jardins et les lettres restent sur cet appareil, et peuvent se perdre
+  function rappelRelier() {
+    const jour = new Date().toDateString();
+    if (H.local.jeton || H.local.role === "testeur" || H.local.rappelRelier === jour || H.$(".dialogue")) return;
+    H.d.majLocal((l) => (l.rappelRelier = jour));
+    H.dialogue.dire([
+      { qui: "lolo", texte: H.fixe("Hiii ! Cet appareil n’est pas relié : tes jardins et tes lettres restent seulement ici, et les lettres de Mesi n’arrivent pas jusqu’à toi."), choix: [{ valeur: "oui", libelle: "Le relier maintenant" }, { valeur: null, libelle: "Plus tard" }] },
+    ]).then((r) => {
+      if (!r) return;
+      H.aller("reglages");
+      setTimeout(() => {
+        const o = [...document.querySelectorAll("#vue button")].find((b) => b.textContent.trim() === "Mac et iPhone");
+        if (o) o.click();
+        H.dialogue.dire([{ qui: "lolo", texte: H.fixe("Clique sur « Relier » et colle ton jeton, celui que Mesi t’a donné. Ensuite, tout se garde et tout arrive !") }]);
+      }, 400);
+    });
   }
 
   H.lolo = { parler, blague, bienDormi, leMatin, cacherLaLumiere, disponible, visite: () => visite(), visiteCarnet, proposerVisite, DEFAUTS: { astucesLolo: ASTUCES, memeLolo: MEME, complimentsLolo: COMPLIMENTS } };

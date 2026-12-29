@@ -370,6 +370,8 @@ window.H = window.H || {};
   const aujourdhui = () => new Date().toDateString();
   function noter(cle, avant, detail, apres) {
     if (!H.d || !H.d.majLocal) return;
+    // (le jardin de Lóló et Mémé est une surprise : rien de ce qu'on y fait ne se raconte)
+    if (/:lolo-meme$/.test(cle)) return;
     H.d.majLocal((l) => {
       if (!l.journal || l.journal.jour !== aujourdhui()) l.journal = { jour: aujourdhui(), items: [] };
       let it = l.journal.items.find((x) => x.cle === cle);
@@ -391,7 +393,7 @@ window.H = window.H || {};
   // le récit, dans l'ordre : quelques répliques d'ƟvƟ
   function recit() {
     const j = (H.local || {}).journal;
-    const items = j && j.jour === aujourdhui() ? j.items.slice().sort((a, b) => a.h - b.h) : [];
+    const items = j && j.jour === aujourdhui() ? j.items.filter((it) => !/:lolo-meme$/.test(it.cle)).sort((a, b) => a.h - b.h) : [];
     if (!items.length) return [];
     const phrases = items.map((it, k) => {
       const quoi = it.avant + (it.details.length ? liste(it.details) : "") + it.apres;
