@@ -1,6 +1,8 @@
 // Démarrage : verrou, déchiffrement des fiches, navigation entre les vues.
 (function () {
   const H = window.H;
+  // (demander au navigateur de ne jamais effacer de lui-même les données du jeu sur cet appareil)
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   H.vues = H.vues || {};
   let vueActive = null;
 
