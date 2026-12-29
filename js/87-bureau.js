@@ -143,8 +143,8 @@
       icones(vue),
       H.el("section.fenetre-vue", null,
         H.el("div.titre-fenetre", null,
-          vue === "reglages" && H.avantReglages && H.avantReglages !== "#ferme"
-            ? H.el("a.fermer-fenetre", { href: H.avantReglages, "aria-label": "Fermer et revenir où j’étais", title: "Revenir où j’étais" }, "×")
+          (vue === "reglages" || vue === "cartes") && (vue === "reglages" ? H.avantReglages : H.avantCartes) && (vue === "reglages" ? H.avantReglages : H.avantCartes) !== "#ferme"
+            ? H.el("a.fermer-fenetre", { href: vue === "reglages" ? H.avantReglages : H.avantCartes, "aria-label": "Fermer et revenir où j’étais", title: "Revenir où j’étais" }, "×")
             : H.el("a.fermer-fenetre", { href: "#ferme", "aria-label": "Fermer et revenir à la ferme", title: "Revenir à la ferme" }, "×"),
           H.el("span", null, FENETRES[vue])
         ),

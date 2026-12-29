@@ -111,6 +111,9 @@
   // les plantes se fusionnent case par case, pour que les deux plantations restent si on a joué en
   // même temps. Une plante retirée garde une trace (retires), pour ne pas revenir de l'autre jeu.
   const JARDIN_COMMUN = "notre-jardin";
+  // les jardins à deux : Notre jardin, et ceux créés « à deux » (le jardin secret de Lóló et Mémé à part)
+  const idsCommuns = (a, b) => [...new Set(Object.keys(a || {}).concat(Object.keys(b || {})))]
+    .filter((id) => id !== "lolo-meme" && (id === JARDIN_COMMUN || ((a || {})[id] || {}).commun || ((b || {})[id] || {}).commun));
   function fusionnerJardin(a, b) {
     if (!a || !b) return a || b || null;
     const [base, autre] = (a.modifieLe || 0) >= (b.modifieLe || 0) ? [a, b] : [b, a];
@@ -146,8 +149,10 @@
     r.cartes = fusionnerCollection(local.cartes, distant.cartes);
     r.cartesPerso = fusionnerCollection(local.cartesPerso, distant.cartesPerso);
     r.iles = fusionnerCollection(local.iles, distant.iles);
-    const ja = (local.iles || {})[JARDIN_COMMUN], jb = (distant.iles || {})[JARDIN_COMMUN];
-    if (ja && jb) r.iles[JARDIN_COMMUN] = fusionnerJardin(ja, jb);
+    for (const id of idsCommuns(local.iles, distant.iles)) {
+      const ja = (local.iles || {})[id], jb = (distant.iles || {})[id];
+      if (ja && jb) r.iles[id] = fusionnerJardin(ja, jb);
+    }
     const res = plusRecent(local, distant, "ressourcesModifieLe");
     r.ressources = res.ressources;
     r.energie = res.energie;
@@ -236,8 +241,13 @@
             if (jardinCommun) chezMoi.iles = Object.assign({}, H.jeu.iles, { [SECRET]: jardinCommun });
           }
           // notre jardin : dans les deux mondes de Mesi, et chez ƟvƟ
-          const notre = fusionnerJardin((H.jeu.iles || {})[JARDIN_COMMUN], ((chezOvo && chezOvo.iles) || {})[JARDIN_COMMUN]);
-          if (notre) chezMoi.iles = Object.assign({}, chezMoi.iles || H.jeu.iles, { [JARDIN_COMMUN]: notre });
+          const communs = {};
+          for (const id of idsCommuns(H.jeu.iles, chezOvo && chezOvo.iles)) {
+            const j = fusionnerJardin((H.jeu.iles || {})[id], ((chezOvo && chezOvo.iles) || {})[id]);
+            if (j) communs[id] = j;
+          }
+          const notre = Object.keys(communs).length ? communs : null;
+          if (notre) chezMoi.iles = Object.assign({}, chezMoi.iles || H.jeu.iles, notre);
           if (canon(chezMoi) !== canon(H.jeu)) {
             H.jeu = chezMoi;
             await H.kv.ecrire(H.d.cleKv("jeu"), chezMoi);
@@ -245,7 +255,7 @@
           }
           const versOvo = Object.assign({}, chezOvo || { modifieLe: 0 }, commun);
           if (jardinCommun) versOvo.iles = Object.assign({}, (chezOvo && chezOvo.iles) || {}, { "lolo-meme": jardinCommun });
-          if (notre) versOvo.iles = Object.assign({}, versOvo.iles || (chezOvo && chezOvo.iles) || {}, { [JARDIN_COMMUN]: notre });
+          if (notre) versOvo.iles = Object.assign({}, versOvo.iles || (chezOvo && chezOvo.iles) || {}, notre);
           if (!chezOvo || canon(versOvo) !== canon(chezOvo)) aEcrire[FICHIERS.jeu] = versOvo;
         }
         // ma partie à moi, partagée entre mes appareils : celle d'ƟvƟ, celle de Mesi, ou une partie d'essai

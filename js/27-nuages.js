@@ -78,7 +78,7 @@
   function moment(alt, couvert, type) {
     type = type || (H.ciel && H.ciel.meteo || {}).type;
     if (type === "orage") return "orage";
-    if (type === "pluie") return "pluie";
+    if (type === "pluie") return alt < 0 ? "nuitCouvert" : "pluie";
     if (couvert) return alt < 0 ? "nuitCouvert" : "couvert";
     if (alt < 0) return "nuit";
     if (alt < 8) return new Date().getHours() < 12 ? "aube" : "soir";

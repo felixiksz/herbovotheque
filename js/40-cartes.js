@@ -14,6 +14,14 @@
   // --- toutes les cartes possibles ------------------------------------------------
   const vide = (v) => v == null || v === "" || (Array.isArray(v) && !v.length);
 
+  // pas plus de cinq choix à l'écran (sauf les mois) : les bonnes réponses, et des mauvaises tirées
+  // au hasard pour compléter, dans l'ordre habituel des options
+  function choixMontres(ch) {
+    if (ch.mois || ch.options.length <= 5) return ch.options;
+    const autres = ch.options.filter((o) => !ch.bonnes.includes(o)).sort(() => Math.random() - 0.5);
+    const garde = new Set(ch.bonnes.concat(autres.slice(0, Math.max(5, ch.bonnes.length + 2) - ch.bonnes.length)));
+    return ch.options.filter((o) => garde.has(o));
+  }
   function toutesLesCartes() {
     const cartes = [];
     const champs = H.d.champs().filter((c) => c.cartes);
@@ -41,7 +49,7 @@
           categorie: c.section,
           recto: () => texte(H.el("strong", null, p.nom), H.el("span.recto-rubrique", null, c.nom)),
           verso: () => H.fiche.valeurLecture(c, v),
-          choix: options && options.length > 1 && bonnes.length ? { options, bonnes, plusieurs: !!(c.multiple || mois || Array.isArray(v)) } : null,
+          choix: options && options.length > 1 && bonnes.length ? { options, bonnes, mois, plusieurs: !!(c.multiple || mois || Array.isArray(v)) } : null,
         });
       }
     }
@@ -390,6 +398,15 @@
             dessiner();
           },
         }, "Revenir aux réglages d’origine")),
+        H.el("h3", null, "Au dos des cartes"),
+        H.el("p.discret", null, "Une fois la réponse montrée, ces rubriques s’affichent aussi en dessous (par exemple la classe), pour toutes les cartes d’une plante."),
+        H.el("div.dos-cartes", null, H.d.champs().filter((c) => !c.cachee && c.type !== "image").map((c) => H.el("label", null,
+          H.el("input", { type: "checkbox", checked: (H.jeu.dosCartes || []).includes(c.id), onchange(e) {
+            const l = new Set(H.jeu.dosCartes || []);
+            if (e.target.checked) l.add(c.id); else l.delete(c.id);
+            H.jeu.dosCartes = H.d.champs().map((x) => x.id).filter((id) => l.has(id));
+            H.d.changer("jeu");
+          } }), " " + c.nom))),
         H.el("h3", null, "Les rubriques des fiches"),
         H.el("p.discret", null, "Ajoute, retire, renomme ou range les rubriques des fiches, cache celles que tu ne veux pas voir, et choisis celles qui deviennent des flashcartes. Une rubrique ajoutée se remplit sur chaque fiche, et la recherche « partout » la lit comme le reste."),
         H.el("p", null, H.el("button.bouton.petit", { type: "button", onclick: () => H.organiser("rubriques") }, "Organiser les rubriques des fiches"))
@@ -671,7 +688,7 @@
           : null,
         H.el("div.boutons-bas", null,
           minutes && file.length ? H.el("button.bouton", { type: "button", onclick: () => revision(file, f, minutes) }, "Encore " + minutes + " minutes") : null,
-          H.el("a.bouton", { href: "#terrain" }, "Aller aux jardins"),
+          /^#terrain\/./.test(H.avantCartes || "") ? H.el("a.bouton", { href: H.avantCartes }, "Revenir au jardin") : H.el("a.bouton", { href: "#terrain" }, "Aller aux jardins"),
           H.el("button.bouton", { type: "button", onclick: () => accueil([]) }, "Retour aux flashcartes")
         )
       ));
@@ -699,7 +716,7 @@
       if (c.choix) {
         choixEl = H.el("div.choix-carte", null,
           H.el("p.aide-choix", null, c.choix.plusieurs ? "Coche toutes les bonnes réponses." : "Une seule bonne réponse."),
-          H.el("div.pastilles-choix", null, c.choix.options.map((o) => H.el("button.pastille-choix", { type: "button", "data-choix": o, onclick(e) {
+          H.el("div.pastilles-choix", null, choixMontres(c.choix).map((o) => H.el("button.pastille-choix", { type: "button", "data-choix": o, onclick(e) {
             e.stopPropagation();
             if (valide) return;
             if (!c.choix.plusieurs) { choisis.clear(); choixEl.querySelectorAll(".choisi").forEach((b) => b.classList.remove("choisi")); }
@@ -743,6 +760,11 @@
           const trop = fautes ? (fautes === 1 ? "1 réponse en trop (barrée)" : fautes + " réponses en trop (barrées)") : "";
           choixEl.querySelector(".aide-choix").textContent = erreurs === 0 ? "Tout juste !" : (manque + (manque && trop ? ", " : "") + trop).replace(/^./, (x) => x.toUpperCase()) + ".";
         }
+        // (les rubriques choisies dans les paramètres, en plus de la réponse)
+        const p = c.plante && H.d.plante(c.plante), champs = H.d.champs();
+        const plus = p ? (H.jeu.dosCartes || []).filter((id) => id !== c.rubrique).map((id) => champs.find((x) => x.id === id)).filter((ch) => ch && !vide((p.valeurs || {})[ch.id])) : [];
+        if (plus.length && !verso.querySelector(".dos-en-plus"))
+          verso.appendChild(H.el("div.dos-en-plus", null, plus.map((ch) => H.el("div", null, H.el("span.recto-rubrique", null, ch.nom), H.fiche.valeurLecture(ch, p.valeurs[ch.id])))));
         verso.hidden = false;
         boutons.hidden = false;
         retourner.remove();

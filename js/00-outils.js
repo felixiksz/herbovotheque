@@ -367,7 +367,8 @@ window.H = window.H || {};
 // (« j'ai planté menthe, thym et sauge sur … »). On repart à zéro chaque jour.
 (function () {
   const H = window.H;
-  const aujourdhui = () => new Date().toDateString();
+  // (la journée va de 6 h à 6 h : après minuit, c'est encore la soirée d'hier)
+  const aujourdhui = () => new Date(Date.now() - 6 * 3600e3).toDateString();
   function noter(cle, avant, detail, apres) {
     if (!H.d || !H.d.majLocal) return;
     // (le jardin de Lóló et Mémé est une surprise : rien de ce qu'on y fait ne se raconte)
@@ -391,6 +392,7 @@ window.H = window.H || {};
     return h < 12 ? "ce matin" : h < 14 ? "à midi" : h < 18 ? "cet après-midi" : "ce soir";
   }
   // le récit, dans l'ordre : quelques répliques d'ƟvƟ
+  H.jourDeJeu = aujourdhui;
   function recit() {
     const j = (H.local || {}).journal;
     const items = j && j.jour === aujourdhui() ? j.items.filter((it) => !/:lolo-meme$/.test(it.cle)).sort((a, b) => a.h - b.h) : [];

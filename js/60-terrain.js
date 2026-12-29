@@ -528,11 +528,21 @@
       if (estVide(ile, x + 1, y)) { const [p0, q0] = iso(x + 1, y + 1), [p1, q1] = iso(x + 1, y); tranche(p0, q0, p1, q1, false); }
     }
     // les plantes, du fond vers l'avant ; les arbres et les arbustes dépassent
-    const plantes = Object.entries(ile.plantes || {}).map(([k, pl]) => { const [x, y] = k.split(",").map(Number); return { x, y, p: H.d.plante(pl.p) }; })
+    const plantes = Object.entries(ile.plantes || {}).map(([k, pl]) => { const [x, y] = k.split(",").map(Number); return { x, y, p: H.d.plante(pl.p), st: ile.croquis ? 3 : stade(ile, pl) }; })
       .filter((o) => o.p).sort((m, n) => m.x + m.y - (n.x + n.y));
-    for (const { x, y, p } of plantes) {
+    for (const { x, y, p, st } of plantes) {
       const [px, py] = iso(x + 0.5, y + 0.5), cycle = (p.valeurs || {}).cycle, fleur = FLEURS_PIX[Math.floor(hsh(p.id.length, p.id.charCodeAt(0)) * FLEURS_PIX.length)];
       if (ile.croquis) { P(px, py, "#23214a"); P(px + 1, py, "#23214a"); continue; }
+      // (telles qu'elles sont aujourd'hui : une graine qui lève, une jeune pousse, puis adulte)
+      if (st === 0) { P(px, py, "#6cbd5c"); continue; }
+      if (st === 1) { P(px, py, "#3f8a42"); P(px, py - 1, "#6cbd5c"); continue; }
+      if (st === 2 && cycle === "Arbre") {
+        for (let d = 0; d < 4; d++) P(px, py - d, "#4b3427");
+        for (let dx = -2; dx <= 2; dx++) P(px + dx, py - 5, hsh(dx + x, y) < 0.5 ? "#2f6b35" : "#3f8a42");
+        P(px - 1, py - 6, "#3f8a42"); P(px, py - 6, "#2f6b35"); P(px + 1, py - 6, "#3f8a42");
+        continue;
+      }
+      if (st === 2) { P(px, py, "#2f6b35"); P(px + 1, py, "#3f8a42"); P(px, py - 1, "#3f8a42"); continue; }
       if (cycle === "Arbre") {
         for (let d = 0; d < 7; d++) P(px, py - d, "#4b3427");
         for (let dy = -2; dy <= 1; dy++) for (let dx = -4; dx <= 4; dx++) if (Math.abs(dx) / 4.5 + Math.abs(dy) / 2.5 < 1) P(px + dx, py - 8 + dy, hsh(dx + x, dy + y) < 0.5 ? "#2f6b35" : "#3f8a42");
@@ -561,10 +571,8 @@
   }
   // les plantes de l'autre qu'on n'a pas encore : elles rejoignent l'herbier, comme pour une île offerte
   function accueillirPlantes() {
-    const ile = H.jeu && (H.jeu.iles || {})[JARDIN_COMMUN];
-    if (!ile || !ile.fiches) return;
     let n = 0;
-    for (const [pid, p] of Object.entries(ile.fiches)) {
+    for (const ile of Object.values((H.jeu && H.jeu.iles) || {})) if (ile && ile.commun && ile.fiches && !ile.supprime) for (const [pid, p] of Object.entries(ile.fiches)) {
       if (H.d.plante(pid) || !Object.values(ile.plantes || {}).some((pl) => pl.p === pid)) continue;
       H.herbier.plantes[pid] = Object.assign({}, p, { offertePar: autre(), modifieLe: H.maintenant() });
       n++;
@@ -724,6 +732,10 @@
     const echelle = choix([["0.25", "25 cm"], ["0.5", "50 cm"], ["1", "1 m"], ["2", "2 m"]], "0.5");
     const type = choix([["jeu", "Jardin de jeu", "il pousse en temps réel"], ["croquis", "Croquis de projet", "à l’échelle, sans ressources"], ["surprise", "Jardin surprise", "à offrir à " + NOMS[autre()] + ", à la date de ton choix"]], "jeu");
     const expo = choix(EXPOS.map((e) => [e, e]), EXPOS[0]);
+    // qui y a accès : soi seul·e, ou à deux (le jardin se partage alors comme « Notre jardin »)
+    const acces = choix([["moi", "Rien que moi"], ["deux", "À deux, avec " + NOMS[autre()], "chacun·e y plante et voit ce que l’autre fait"]], "moi");
+    const blocAcces = H.el("div.champ-pixel", { hidden: !partage() }, H.el("span", null, "Qui y a accès"), acces);
+    type.addEventListener("change", () => (blocAcces.hidden = !partage() || type.valeur() === "surprise"));
     const options = (H.d.champ("sol") || {}).options || [];
     const defaut = ["Calcaire", "Caillouteux", "Sec", "Bien drainé"];
     const sols = H.el("div.pastilles", null, options.map((o) => H.el("label.case", null, H.el("input", { type: "checkbox", value: o, checked: defaut.includes(o) }), " " + o)));
@@ -752,6 +764,7 @@
           sol: H.$$("input:checked", sols).map((i) => i.value),
           notes: notes.value.trim(), cases: {}, plantes: {}, creeLe: H.maintenant(),
         };
+        if (partage() && type.valeur() !== "surprise" && acces.valeur() === "deux") Object.assign(ile, { commun: true, retires: {}, fiches: {} });
         sauver(ile);
         fermer();
         H.aller("terrain/" + encodeURIComponent(ile.id));
@@ -765,6 +778,7 @@
         H.el("label.champ-pixel", null, H.el("span", null, "Longueur (m)"), longueur)),
       H.el("div.champ-pixel", null, H.el("span", null, "Une case ="), echelle), cases,
       H.el("div.champ-pixel", null, H.el("span", null, "Type"), type),
+      blocAcces,
       H.el("div.champ-pixel", null, H.el("span", null, "Exposition de départ"), expo),
       H.el("div.champ-pixel", null, H.el("span", null, "Sol de départ"), sols, H.el("p.aide-menu", null, "Par défaut, un sol de garrigue. Tu pourras ensuite peindre des zones différentes.")),
       H.el("label.champ-pixel", null, H.el("span", null, "Notes"), notes),
@@ -1144,6 +1158,8 @@
     const outils = H.el("div.outils-terrain");
     const options = H.el("div.options-outil");
     const panneau = H.el("div.panneau-case", { hidden: true });
+    // (le panneau fermé, le jardin reprend sa place)
+    new MutationObserver(() => { if (panneau.hidden) zoneToile.style.paddingBottom = ""; }).observe(panneau, { attributes: true, attributeFilter: ["hidden"] });
     let echelle = null;
 
     conteneur.appendChild(H.el("div.terrain-tete", null,
@@ -3925,6 +3941,20 @@
     });
     el.replaceChildren(H.el("span", null, "Prêtes à récolter : "), ...liens.flatMap((b, k) => (k ? [" · ", b] : [b])));
   }
+  // sur téléphone, le panneau du bas recouvre le jardin : on fait défiler le jardin pour que la
+  // case choisie reste visible au-dessus du panneau (avec de la place en bas pour défiler)
+  function garderEnVue(x, y) {
+    requestAnimationFrame(() => {
+      const z = vue.zoneToile, P = vue.panneau;
+      if (!z || !P || P.hidden || getComputedStyle(P).position !== "fixed") return;
+      const rp = P.getBoundingClientRect(), rz = z.getBoundingClientRect(), rt = vue.toile.getBoundingClientRect(), k = vue.zoom || 1;
+      z.style.paddingBottom = Math.max(0, rz.bottom - rp.top) + "px";
+      const [a, b] = vue.iso ? projH(x + 0.5, y + 0.5).map((v) => v * k) : [(x + 0.5 + vue.bx) * T * k, (y + 0.5 + vue.by) * T * k];
+      const sx = rt.left + a, sy = rt.top + b, haut = Math.max(rz.top, 0) + 40, bas = Math.min(rz.bottom, rp.top) - 30;
+      const dy = sy < haut || sy > bas ? sy - (haut + bas) / 2 : 0, dx = sx < rz.left + 30 || sx > rz.right - 30 ? sx - (rz.left + rz.right) / 2 : 0;
+      if (dx || dy) z.scrollBy({ left: dx, top: dy, behavior: H.sansAnimation && H.sansAnimation() ? "auto" : "smooth" });
+    });
+  }
   function montrerCase(x, y) {
     const c = caseDe(vue.ile, x, y);
     vue.choisie = { x, y };
@@ -3947,6 +3977,7 @@
           H.el("ul", null, moins.map((e) => H.el("li", null, H.el("b", null, e.p.nom + " : "), e.raisons.join(" ") || "elle ne serait pas à son aise.")))) : null].filter(Boolean));
     }
     dessiner();
+    garderEnVue(x, y);
   }
 
   function inspecter(x, y) {
@@ -4000,11 +4031,14 @@
     actions.appendChild(H.el("button.bouton.petit", { type: "button", onclick: () => H.fiche.carte(p.id) }, "Voir la fiche"));
     P.appendChild(actions);
     dessiner();
+    garderEnVue(x, y);
   }
 
   // --- Mesi et ses « bâtons » (la MTC, sa spécialité) ----------------------------------
   // Les lignes de la rubrique MTC d'une plante, sans la mise en forme (renvois suivis).
-  const lignesMTC = (p, champ) => H.lignesFiche(p, champ || "mtc");
+  // (une plante de la pharmacopée chinoise a ses propres rubriques : actions et indications, précautions)
+  const CHAMPS_PC = { mtc: ["actions", "indications"], precautions: ["pcPrecautions", "contreIndications"] };
+  const lignesMTC = (p, champ) => (p.pc ? CHAMPS_PC[champ || "mtc"].flatMap((c) => H.lignesFiche(p, c)) : H.lignesFiche(p, champ || "mtc"));
   // une longue ligne de fiche, découpée en bulles d'environ 240 signes, sans couper une phrase
   function decouper(texte, max) {
     max = max || 240;
@@ -4073,7 +4107,10 @@
       const v = p.valeurs || {};
       const repliques = [];
       if (q === "saveur") {
-        repliques.push(v.mtcSaveur
+        const pc = p.pc && [v.saveur && "saveur " + v.saveur.toLowerCase(), v.nature && "nature " + v.nature.toLowerCase(), v.tropisme && "tropisme : " + v.tropisme.toLowerCase()].filter(Boolean).join(" ; ");
+        repliques.push(pc
+          ? "En MTC, " + H.leNom(p) + " : " + pc + "."
+          : v.mtcSaveur
           ? "En MTC, saveur et nature " + H.duNom(p) + " : " + v.mtcSaveur.toLowerCase().replace(/\s*-\s*/g, ", ").replace(/^saveurs?\s*:?\s*/, "") + "."
           : "Sa fiche ne précise pas sa saveur. Un bâton à creuser ensemble !");
       } else if (q === "indications") {

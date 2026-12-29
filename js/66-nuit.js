@@ -2499,11 +2499,11 @@
   // Le soir (à partir de 17 h), en touchant Mesi, ƟvƟ peut lui raconter sa journée : tout ce
   // qu'iel a fait, dans l'ordre et dans le détail. Une fois racontée, on ne la raconte plus.
   // (et seulement si ƟvƟ a vraiment fait quelque chose aujourd'hui)
-  const peutRaconter = () => new Date().getHours() >= 17 && H.local.journeeRacontee !== new Date().toDateString() && !!(H.journal && H.journal.recit().length);
+  const peutRaconter = () => (new Date().getHours() >= 17 || new Date().getHours() < 6) && H.local.journeeRacontee !== H.jourDeJeu() && !!(H.journal && H.journal.recit().length);
   async function soireeOvo() {
     const q = await H.dialogue.dire([{ qui: "luigi", texte: "Alors, c’était comment, ta journée ?", choix: [{ valeur: "raconter", libelle: "Raconter ma journée" }, { valeur: null, libelle: "Plus tard" }] }]);
     if (q !== "raconter") return;
-    H.d.majLocal((l) => (l.journeeRacontee = new Date().toDateString()));
+    H.d.majLocal((l) => (l.journeeRacontee = H.jourDeJeu()));
     const lignes = H.journal ? H.journal.recit() : [];
     if (!lignes.length) return H.dialogue.dire([{ qui: "ovo", texte: "Aujourd’hui, je n’ai pas fait grand-chose… je me suis surtout reposé·e." }, { qui: "luigi", texte: "Ça fait du bien aussi, des journées comme ça." }]);
     await H.dialogue.dire(lignes.map((texte) => ({ qui: "ovo", texte })));
@@ -2535,7 +2535,12 @@
     const peindre = (t) => {
       const w = (c.width = Math.round(innerWidth / 3)), h = (c.height = Math.round(innerHeight / 3)), etat = H.ciel.etat(), alt = etat.soleil.alt, nuit = alt < 0;
       const gr = g.createLinearGradient(0, 0, 0, h);
-      if (nuit) [["0", "#15124a"], ["0.55", "#3a3aa8"], ["0.85", "#8a58cc"], ["1", "#d07ab8"]].forEach(([u, col]) => gr.addColorStop(+u, col));
+      if (nuit) {
+        // (juste après le coucher, le violet et le rose du crépuscule ; en pleine nuit, un bleu nuit profond)
+        const u = Math.min(1, Math.max(0, (-alt - 2) / 14)), CR = ["#15124a", "#3a3aa8", "#8a58cc", "#d07ab8"], NU = ["#04051a", "#0a0d36", "#121650", "#1d2468"];
+        const mel = (a, b) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - u) + parseInt(b.substr(i, 2), 16) * u).toString(16).padStart(2, "0")).join("");
+        [0, 0.55, 0.85, 1].forEach((v, i) => gr.addColorStop(v, mel(CR[i], NU[i])));
+      }
       else if (alt > 8) { gr.addColorStop(0, "#2f8fe0"); gr.addColorStop(1, "#a9dcf7"); }
       else { const te = H.ciel.teinteCiel(alt, H.ciel.estMatin ? H.ciel.estMatin() : undefined); gr.addColorStop(0, te.haut); gr.addColorStop(1, te.bas); }
       g.fillStyle = gr; g.fillRect(0, 0, w, h);

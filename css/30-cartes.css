@@ -67,7 +67,8 @@
 .gain img { image-rendering: pixelated; height: 18px; }
 
 @media (max-width: 640px) {
-  .carte { padding: 16px 14px 14px; min-height: 180px; }
+  .carte { padding: 0 14px 14px; min-height: 180px; }
+  .carte::before { margin: 0 -14px 14px; }
   .recto-texte { font-size: 1.1rem; }
   .reponses { gap: 5px; }
   .reponses .bouton { font-size: 0.88rem; }
@@ -90,6 +91,10 @@
 .pastille-choix.juste { background: #9cc77a; }
 .pastille-choix.oubli { background: #9cc77a; border-style: dashed; border-width: 3px; padding: 4px 9px 5px; box-shadow: none; opacity: 1; }
 .pastille-choix.faux { background: #ffb3a8; text-decoration: line-through; }
+.dos-cartes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 12px; }
+.dos-cartes label { display: inline-flex; align-items: center; gap: 4px; }
+.dos-en-plus { margin-top: 4px; display: grid; gap: 6px; }
+.dos-en-plus .recto-rubrique { display: block; margin-bottom: 2px; }
 .pastille-choix.ecarte { opacity: 0.45; box-shadow: none; }
 .reponses .bouton.suggere { outline: 3px solid var(--fluo, #f3ee6a); outline-offset: 2px; }
 
