@@ -936,6 +936,9 @@
     const { g, monte } = marche(MESI.map((l) => l.replace(/g/g, "r")), image);
     g.forEach((l, j) => [...l].forEach((ch, i) => { const col = ch === "r" ? PAL_MESI.g : PAL_MESI[ch]; if (col) pixel(c, x - 4 + i, y - g.length + j - (j < 8 ? monte : 0), col); }));
   }
+  // dans le monde de Mesi, c'est Mesi qui se promène sur la ferme, et ƟvƟ qui apporte les crêpes
+  const dessinJoueur = (...a) => (H.monde === "mesi" ? dessinMesi : dessinOvo)(...a);
+  const dessinAutre = (...a) => (H.monde === "mesi" ? dessinOvo : dessinMesi)(...a);
   // Lóló, la peluche caramel, avec Mémé roulée en boule sur son dos (cernée d'encre, le ventre
   // clair, pour qu'on la voie bien) ; la queue part de la croupe et retombe en souplesse.
   // Les jambes sont dessinées à part, pour le pas : quatre images, et le corps qui monte et descend.
@@ -2030,7 +2033,7 @@
         m.posSprite = [px, py];
         m.boite = [px + 8, py + 10, s.width - 16, s.height - 12];
       } else if (o.e) { const [x, y] = iso(o.e.i, o.e.j); dessinObjet(ctx, o.e, Math.round(x) - cx, Math.round(y) + 4 - cy); }
-      else if (o.ovo) { const [x, y] = iso(perso.x, perso.y); dessinOvo(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, perso.trajet ? temps : 0); }
+      else if (o.ovo) { const [x, y] = iso(perso.x, perso.y); dessinJoueur(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, perso.trajet ? temps : 0); }
       else if (o.lolo) { const [x, y] = iso(lo.x, lo.y); dessinLolo(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, lo.broute && !lo.marche ? "broute" : lo.marche ? Math.floor(t / (lo.course || lo.rejoindre ? 70 : 120)) % 4 : 0, lo.gauche, !!scene.rentree); lo.ecran = [Math.round(x) - cx, Math.round(y) + 4 - cy]; }
       else if (o.poule) { const [x, y] = iso(o.poule.x, o.poule.y); dessinPoule(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, o.poule, Math.floor(t / (o.poule.picore ? 260 : 170) + o.poule.robe) % 2); }
       else if (o.jonc) { const [x, y] = iso(o.jonc[0], o.jonc[1]); joncs(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, Math.round(o.jonc[0] * 7 + o.jonc[1] * 13), t); }
@@ -2061,8 +2064,8 @@
         dessinBete(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, g, o.gauche);
       }
       else if (o.meme) { const [x, y] = iso(o.meme.x, o.meme.y); dessinMeme(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, o.meme.marche ? temps : 0, o.meme.gauche); }
-      else if (o.mesiVa) { const [x, y] = iso(o.mesiVa.pos[0], o.mesiVa.pos[1]); dessinMesi(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, o.mesiVa.pause ? 0 : temps); }
-      else if (o.mesi) { const [x, y] = iso(pm[0] - 0.6, pm[1] + 0.5); dessinMesi(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy); }
+      else if (o.mesiVa) { const [x, y] = iso(o.mesiVa.pos[0], o.mesiVa.pos[1]); dessinAutre(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy, o.mesiVa.pause ? 0 : temps); }
+      else if (o.mesi) { const [x, y] = iso(pm[0] - 0.6, pm[1] + 0.5); dessinAutre(ctx, Math.round(x) - cx, Math.round(y) + 4 - cy); }
     }
     // (le champagne du réveillon fait bugger l'île du buzzzzz, plus la ferme)
     // un filet de fumée sort du tuyau de poêle du labo, quand une préparation est en cours

@@ -3977,7 +3977,7 @@
       H.el("p", null, humeur + " (" + pourcent + " %)."),
       !ile.croquis ? H.el("p.savoir-plante", null,
         H.el("span.points-savoir", { "aria-hidden": "true" }, [1, 2, 3].map((n) => H.el("i" + (savoir(p.id, ile) >= n ? ".plein" : "")))),
-        ["Révise-la : mieux tu la connais, plus elle s’épanouit.", "Tu commences à la connaître.", "Tu la connais bien : elle s’étoffe.", "Tu la connais par cœur : elle est en fleur toute l’année."][savoir(p.id, ile)], " ",
+        ["Révise-la : mieux tu la connais, plus elle s’épanouit.", "Tu commences à la connaître.", "Tu la connais bien : elle devient plus grande et plus touffue.", "Tu la connais par cœur : elle est en fleur toute l’année."][savoir(p.id, ile)], " ",
         H.el("a", { href: "#cartes/plante/" + encodeURIComponent(p.id) }, "Réviser")) : null,
       ev.raisons.length ? H.el("ul.raisons", null, ev.raisons.map((t) => H.el("li", null, t))) : null,
       ((p.valeurs || {}).amendeSol || []).length
@@ -4583,7 +4583,29 @@
       return { id: i.id, nom: i.nom, n, plantes: [...noms] };
     }).filter((x) => x.n).sort((a, b) => b.n - a.n);
   }
-  H.terrain = { recoltes, evaluer, iles, ileSecreteOuverte, dessinAuto, portrait, plantePetite, amenerRuche };
+  // un point de terre ferme de l'île ouverte, visible à l'écran, en pixels dans « dans » (pour les
+  // animaux de passage : jamais sur la mer, ni dans l'eau, ni sur une plante)
+  function pointAuSol(dans, r) {
+    const ile = vue.ile;
+    if (!ile || !vue.toile || !dans) return null;
+    const rt = vue.toile.getBoundingClientRect(), rd = dans.getBoundingClientRect(), z = vue.zoom || 1;
+    const ecran = (x, y) => {
+      if (vue.iso) { const [a, b] = projH(x, y); return [rt.left - rd.left + a * z, rt.top - rd.top + b * z]; }
+      const k = T * z;
+      return [rt.left - rd.left + (x + vue.bx) * k, rt.top - rd.top + (y + vue.by) * k];
+    };
+    const plante = new Set(Object.keys(ile.plantes || {}));
+    const bonnes = [], moins = [];
+    for (let y = 0; y < ile.lignes; y++) for (let x = 0; x < ile.cols; x++) {
+      if (estVide(ile, x, y) || caseDe(ile, x, y).t === "eau") continue;
+      const [sx, sy] = ecran(x + 0.5, y + 0.5);
+      if (sx < 24 || sy < 40 || sx > rd.width - 24 || sy > rd.height - 16) continue;
+      (plante.has(cle(x, y)) ? moins : bonnes).push([sx, sy]);
+    }
+    const l = bonnes.length ? bonnes : moins;
+    return l.length ? l[Math.floor((r ? r() : Math.random()) * l.length)] : null;
+  }
+  H.terrain = { recoltes, evaluer, iles, ileSecreteOuverte, dessinAuto, portrait, plantePetite, amenerRuche, pointAuSol };
   // les îles qu'on peut montrer ailleurs dans le jeu (to-do, devis, carnet, recherche), tout ce qui
   // se partage : l'île de Lóló et Mémé y reste cachée jusqu'à son vrai jour, même en aperçu
   H.ilesVisibles = () => iles().filter((i) => i && (!i.secrete || new Date() >= OUVERTURE_SECRETE));

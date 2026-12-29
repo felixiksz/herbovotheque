@@ -492,7 +492,7 @@
   function etiquetteHerbier(p) {
     const n = H.d.plantes().findIndex((x) => x.id === p.id) + 1;
     return H.el("aside.etiquette-herbier", null,
-      H.el("p.titre-etiquette", null, H.fixe(H.monde === "mesi" ? "Herbier de Mesi" : "Herbier d’ƟvƟ")),
+      H.el("p.titre-etiquette", null, H.fixe(H.monde === "mesi" && p.pc ? "Herbier de Mesi" : "Herbier d’ƟvƟ")),
       H.el("p", null, H.el("span.discret", null, "N° "), String(n).padStart(3, "0")),
       p.latin ? H.el("p", null, H.el("em", null, p.latin)) : null,
       (p.valeurs || {}).famille ? H.el("p", null, p.valeurs.famille) : null,
@@ -608,8 +608,14 @@
     // reste le même d'une plante à l'autre (pratique pour comparer)
     const onglets = [];
     const champsParSection = {};
-    for (const c of H.d.champs().filter((x) => !x.cachee)) (champsParSection[c.section] = champsParSection[c.section] || []).push(c);
-    for (const s of H.d.sections()) {
+    // (dans le monde de Mesi, une plante de l'herbier d'ƟvƟ garde les rubriques d'ƟvƟ, pas celles
+    // de la pharmacopée chinoise)
+    const deOvo = H.monde === "mesi" && !p.pc, pc = (id) => /^pc-/.test(id || "");
+    const mesChamps = H.d.champs().filter((x) => !x.cachee && !(deOvo && pc(x.section)));
+    if (deOvo) for (const c of H.base.champs || []) if (!pc(c.section) && !c.cachee && !mesChamps.some((x) => x.id === c.id)) mesChamps.push(c);
+    const mesSections = deOvo ? (H.base.sections || []).filter((x) => !pc(x.id)) : H.d.sections();
+    for (const c of mesChamps) (champsParSection[c.section] = champsParSection[c.section] || []).push(c);
+    for (const s of mesSections) {
       const champs = champsParSection[s.id] || [];
       if (!champs.length) continue;
       const remplis = champs.filter((c) => !vide((p.valeurs || {})[c.id]));

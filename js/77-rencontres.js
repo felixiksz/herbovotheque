@@ -344,7 +344,10 @@
     const dpr = devicePixelRatio || 1, px = (32 * (H.local.zoomTerrain || (innerWidth < 640 ? 0.75 : 1)) / (ile.caseM || 0.5)) * 0.06;
     const k = Math.max(1, Math.round(px * dpr)) / dpr, r = H.alea("place|" + jourDe(H.maintenant()));
     const img = H.el("img", { alt: "" });
-    const L = scene.clientWidth, Ht = scene.clientHeight, gx = Math.round((L * (0.3 + r() * 0.4)) / k) * k, gy = Math.round((Ht * (0.45 + r() * 0.2)) / k) * k;
+    // (sur la terre de l'île, là où on la voit : jamais sur la mer)
+    const sol = H.terrain && H.terrain.pointAuSol && H.terrain.pointAuSol(scene, r);
+    if (!sol) return;
+    const gx = Math.round(sol[0] / k) * k, gy = Math.round(sol[1] / k) * k;
     visite = H.el("button.rencontre" + (H.ciel.etat().soleil.alt < -2 ? ".la-nuit" : ""), { type: "button", "aria-label": "Un animal de passage : " + b.nom,
       style: "left:" + gx + "px;top:" + gy + "px", onclick: (e) => { e.stopPropagation(); rencontrer(b, lieu); } }, img);
     scene.appendChild(visite);

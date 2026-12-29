@@ -738,7 +738,10 @@
           const erreurs = oublis + fautes, n = erreurs === 0 ? 3 : erreurs === 1 && c.choix.plusieurs ? 1 : 0;
           const bouton = boutons.querySelector(".note-" + n);
           if (bouton) bouton.classList.add("suggere");
-          choixEl.querySelector(".aide-choix").textContent = erreurs === 0 ? "Tout juste !" : (oublis ? oublis + " oubliée" + (oublis > 1 ? "s" : "") : "") + (oublis && fautes ? ", " : "") + (fautes ? fautes + " en trop" : "") + ".";
+          // (en vert : les bonnes réponses ; en pointillés, celles qu'il fallait choisir et qui manquaient)
+          const manque = oublis ? (oublis === 1 ? "il manquait 1 bonne réponse (en vert, en pointillés)" : "il manquait " + oublis + " bonnes réponses (en vert, en pointillés)") : "";
+          const trop = fautes ? (fautes === 1 ? "1 réponse en trop (barrée)" : fautes + " réponses en trop (barrées)") : "";
+          choixEl.querySelector(".aide-choix").textContent = erreurs === 0 ? "Tout juste !" : (manque + (manque && trop ? ", " : "") + trop).replace(/^./, (x) => x.toUpperCase()) + ".";
         }
         verso.hidden = false;
         boutons.hidden = false;
