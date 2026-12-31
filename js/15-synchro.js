@@ -171,6 +171,10 @@
     r.cadeaux = fusionnerCollection(local.cadeaux, distant.cadeaux);
     r.cris = fusionnerCollection(local.cris, distant.cris);
     r.planFerme = fusionnerCollection(local.planFerme, distant.planFerme);
+    if (local.fermeReprise || distant.fermeReprise) {
+      r.fermeReprise = Math.max(local.fermeReprise || 0, distant.fermeReprise || 0);
+      r.fermeAvant = local.fermeAvant || distant.fermeAvant;
+    }
     for (const cle of ["taches", "clients", "catalogue", "documents", "pages", "favoris", "anniversaires", "rencontres"]) r[cle] = fusionnerCollection(local[cle], distant[cle]);
     const entr = plusRecent(local, distant, "entrepriseModifieLe");
     r.entreprise = entr.entreprise;
@@ -189,6 +193,28 @@
     r.memeSortie = !sl ? sd : !sd ? sl : sd.depart > sl.depart ? sd : sd.depart < sl.depart ? sl : Object.assign({}, sl, { vuRentrer: sl.vuRentrer || sd.vuRentrer });
     r.modifieLe = Math.max(local.modifieLe || 0, distant.modifieLe || 0);
     return r;
+  }
+
+  // Une seule fois : la ferme de Mesi, dans son monde, reprend la disposition qu'elle voit dans le
+  // monde d'ƟvƟ (les bâtiments, les arbres, les sols peints et les objets posés). On prend le plus
+  // récent de cet appareil et des sauvegardes ; la disposition d'avant est gardée dans fermeAvant.
+  async function reprendreFerme(jeu, parent) {
+    const essai = (await lireDistant("data/mesi/jeu.enc", parent)) || {}, ici = (await H.kv.lire("jeu")) || {};
+    const ovo = (await lireDistant(FICHIERS.jeu, parent)) || {};
+    const objets = (j) => (j.ferme || {}).elements || {}, montre = (e) => e && e.iso && !e.supprime;
+    const plan = fusionnerCollection(fusionnerCollection(essai.planFerme, ici.planFerme), ovo.planFerme);
+    const poses = {};
+    for (const source of [objets(ovo), fusionnerCollection(objets(essai), objets(ici))]) for (const e of Object.values(source)) if (montre(e)) poses[e.id] = e;
+    if (!Object.values(plan).some((e) => !e.origine) && !Object.keys(poses).length) return jeu;
+    const t = H.maintenant(), planFerme = {}, elements = Object.assign({}, objets(jeu));
+    for (const id of Object.keys(jeu.planFerme || {})) planFerme[id] = { id, origine: true, modifieLe: t };
+    for (const [id, e] of Object.entries(plan)) planFerme[id] = Object.assign({}, e, { modifieLe: t });
+    for (const e of Object.values(elements)) if (montre(e)) elements[e.id] = Object.assign({}, e, { supprime: true, modifieLe: t });
+    for (const e of Object.values(poses)) elements[e.id] = Object.assign({}, e, { modifieLe: t });
+    return Object.assign({}, jeu, {
+      planFerme, ferme: Object.assign({}, jeu.ferme, { elements }), modifieLe: t, fermeReprise: t,
+      fermeAvant: { planFerme: jeu.planFerme || {}, elements: Object.values(objets(jeu)).filter(montre) },
+    });
   }
 
   // Le rôle de ce jeton, d'après la liste des accès (null : jeton pas encore autorisé)
@@ -262,13 +288,19 @@
         for (const quoi of ["herbier", "jeu"]) {
           const distant = await lireDistant(quoi, parent);
           const local = quoi === "jeu" ? H.jeu : H.herbier;
-          const fusion = quoi === "jeu" ? fusionnerJeu(local, distant) : fusionnerHerbier(local, distant);
+          let fusion = quoi === "jeu" ? fusionnerJeu(local, distant) : fusionnerHerbier(local, distant), reprise = false;
+          if (quoi === "jeu" && role() === "mesi" && H.monde === "mesi" && !fusion.fermeReprise) {
+            fusion = await reprendreFerme(fusion, parent);
+            reprise = !!fusion.fermeReprise;
+          }
           if (canon(fusion) !== canon(local)) {
             if (quoi === "jeu") H.jeu = fusion;
             else H.herbier = fusion;
             H.d.invalider();
             await H.kv.ecrire(H.d.cleKv(quoi), fusion);
             H.emettre("donnees", quoi);
+            // (la ferme se repeint, même si seuls les sols et les objets ont changé)
+            if (reprise) H.emettre("donnees", "fermeOvo");
           }
           if (!distant || canon(fusion) !== canon(distant)) aEcrire[chemin(quoi)] = fusion;
         }
